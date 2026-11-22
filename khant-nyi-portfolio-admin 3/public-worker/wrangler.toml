@@ -1,0 +1,11 @@
+name = "portfolio-public-api"
+main = "src/index.js"
+compatibility_date = "2026-11-19"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "portfolio-db"
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+
+[vars]
+ALLOWED_ORIGIN = "https://square-lab-dff8.khantnyithit1.workers.dev"
