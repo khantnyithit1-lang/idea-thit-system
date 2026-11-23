@@ -65,9 +65,12 @@
     .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:18px}
     .card{background:var(--panel);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
     .card:hover{border-color:#4b515e}
-    .thumb{width:100%;height:220px;background:#101216;display:grid;place-items:center;cursor:pointer;position:relative;overflow:hidden;border-bottom:1px solid var(--line)}
-    .thumb img{width:100%;height:100%;object-fit:contain;padding:8px}
-    .badge{position:absolute;top:12px;left:12px;font-size:10px;text-transform:uppercase;letter-spacing:1px;padding:4px 9px;border-radius:999px;background:rgba(13,14,17,.88);border:1px solid var(--line);color:var(--text);font-weight:700}
+    .thumb{width:100%;background:#101216;display:grid;place-items:center;cursor:pointer;border-bottom:1px solid var(--line);padding:10px}
+    .thumb img{width:100%;height:auto;max-height:520px;object-fit:contain;border-radius:8px;display:block}
+    .badge{align-self:flex-start;font-size:10px;text-transform:uppercase;letter-spacing:1px;padding:3px 9px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);color:var(--orange);font-weight:700;margin-bottom:2px}
+    .cat-filters{display:flex;gap:7px;flex-wrap:wrap;margin:-8px 0 20px}
+    .cat-pill{background:var(--panel);border:1px solid var(--line);color:var(--muted);padding:6px 12px;border-radius:999px;font-size:12px;font-weight:600}
+    .cat-pill.active{background:var(--orange);border-color:var(--orange);color:#1b100b}
     .card-body{padding:18px;display:flex;flex-direction:column;gap:8px;flex:1}
     .card-body h3{margin:0;font-size:17px;line-height:1.45}
     .card-body p{margin:0;color:var(--muted);font-size:13.5px;flex:1}
@@ -196,6 +199,7 @@
           <button class="filter" data-type="ecommerce">E-Commerce</button>
         </div>
       </div>
+      <div class="cat-filters" id="catFilters" hidden></div>
       <div class="grid" id="grid"></div>
     </section>
 
@@ -397,7 +401,7 @@
     document.querySelectorAll("[data-tab]").forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
     document.querySelectorAll("[data-go]").forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.go)));
 
-    let activeType = "all", lbProject = null, lbIdx = 0, lang = "en";
+    let activeType = "all", activeCategory = "all", lbProject = null, lbIdx = 0, lang = "en";
     const copy = {
       en: {
         tHome:"Home", tWorks:"Works", tAbout:"About Us", tPricing:"Pricing", tContact:"Contact", navCta:"Start Project",
@@ -433,8 +437,23 @@
       }
     };
 
+    function renderCategoryFilters() {
+      const typeList = publishedProjects.filter(p => activeType === "all" || p.project_type === activeType);
+      const cats = [...new Set(typeList.map(p => p.category_name).filter(Boolean))];
+      const wrap = document.getElementById("catFilters");
+      if (!cats.length) { wrap.hidden = true; wrap.innerHTML = ""; return; }
+      if (activeCategory !== "all" && !cats.includes(activeCategory)) activeCategory = "all";
+      wrap.hidden = false;
+      wrap.innerHTML = [`<button class="cat-pill ${activeCategory === "all" ? "active" : ""}" data-cat="all">All Categories</button>`]
+        .concat(cats.map(c => `<button class="cat-pill ${activeCategory === c ? "active" : ""}" data-cat="${c}">${c}</button>`))
+        .join("");
+    }
     function renderGrid() {
-      const list = publishedProjects.filter(p => activeType === "all" || p.project_type === activeType);
+      renderCategoryFilters();
+      const list = publishedProjects.filter(p =>
+        (activeType === "all" || p.project_type === activeType) &&
+        (activeCategory === "all" || p.category_name === activeCategory)
+      );
       const grid = document.getElementById("grid");
       if (!list.length) {
         grid.innerHTML = '<p style="color:var(--muted)">No published works in this category yet.</p>';
@@ -445,10 +464,10 @@
         return `
         <article class="card">
           <div class="thumb" data-open="${publishedProjects.indexOf(p)}">
-            <span class="badge">${p.category_name || p.project_type}</span>
             ${thumbSrc ? `<img src="${thumbSrc}" alt="" loading="lazy">` : '<span style="color:var(--muted);font-size:12px">No preview image</span>'}
           </div>
           <div class="card-body">
+            <span class="badge">${p.category_name || p.project_type}</span>
             <h3>${p.title}</h3>
             <p>${p.summary || ""}</p>
             <div class="card-foot">
@@ -477,8 +496,14 @@
     document.getElementById("lbNext").onclick = () => { lbIdx = (lbIdx + 1) % lbProject.images.length; updateLightbox(); };
     document.querySelectorAll(".filter").forEach(b => b.addEventListener("click", () => {
       document.querySelectorAll(".filter").forEach(x => x.classList.toggle("active", x === b));
-      activeType = b.dataset.type; renderGrid();
+      activeType = b.dataset.type; activeCategory = "all"; renderGrid();
     }));
+    document.getElementById("catFilters").addEventListener("click", e => {
+      const btn = e.target.closest("[data-cat]");
+      if (!btn) return;
+      activeCategory = btn.dataset.cat;
+      renderGrid();
+    });
     document.getElementById("langToggle").onclick = () => {
       lang = lang === "en" ? "mm" : "en";
       const c = copy[lang];
