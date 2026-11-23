@@ -334,23 +334,34 @@
           <h3 id="cDirectT">Direct Channels</h3>
           <p id="cDirectP">Reach out directly for a quick consultation or live system demo.</p>
           <div style="display:grid;gap:12px;font-size:14px">
-            <div><span style="color:var(--muted)">Telegram:</span> <b><a href="https://t.me/KhantNyiiii" target="_blank" style="color:var(--orange)">@KhantNyiiii ↗</a></b></div>
-            <div><span style="color:var(--muted)">Email:</span> <b>khantnyithit1@gmail.com</b></div>
+            <div><span style="color:var(--muted)">Facebook:</span> <b><a href="https://www.facebook.com/iDeaThit.digital/" target="_blank" rel="noopener noreferrer" style="color:var(--orange)">iDea Thit Digital Solution ↗</a></b></div>
+            <div><span style="color:var(--muted)">TikTok:</span> <b><a href="https://www.tiktok.com/@ideathitdigital" target="_blank" rel="noopener noreferrer" style="color:var(--orange)">@ideathitdigital ↗</a></b></div>
+            <div><span style="color:var(--muted)">Telegram:</span> <b><a href="https://t.me/ideathit_ai_bot" target="_blank" rel="noopener noreferrer" style="color:var(--orange)">@ideathit_ai_bot ↗</a></b></div>
+            <div><span style="color:var(--muted)">Email:</span> <b>ideathit.digital@gmail.com</b></div>
             <div><span style="color:var(--muted)">Hours:</span> <b>Mon – Sat, 9:00 AM – 8:00 PM</b></div>
           </div>
         </div>
         <form class="contact-card" id="inquiryForm">
           <h3 id="cFormT">Send an Inquiry</h3>
-          <label class="field">Your Name / Business<input required placeholder="e.g. Aura Boutique"></label>
-          <label class="field">Phone or Telegram<input required placeholder="e.g. 09... or @username"></label>
-          <label class="field">Interested Service<select><option>Business Website (25,000 MMK/mo)</option><option>E-Commerce Store (40,000 MMK/mo)</option><option>AI Customer Chatbot (30,000 MMK/mo)</option><option>POS / OMS / CRM (60,000 MMK/mo)</option><option>Monthly Ads Design</option></select></label>
-          <label class="field">Project Details<textarea rows="3" placeholder="Tell us briefly about your business goals..."></textarea></label>
-          <button type="submit" class="cta-btn" style="width:100%;justify-content:center">Send Message</button>
-          <p id="formMsg" style="margin:10px 0 0;color:var(--green);font-size:12.5px" hidden>Thank you! Your inquiry has been received (Preview Mode).</p>
+          <label class="field">Your Name / Business<input id="inqName" required placeholder="e.g. Aura Boutique"></label>
+          <label class="field">Phone Number<input id="inqPhone" required placeholder="e.g. 09xxxxxxxxx"></label>
+          <label class="field">Interested Service<select id="inqService"><option>Business Website</option><option>E-Commerce Store</option><option>AI Customer Chatbot</option><option>POS / OMS / CRM System</option><option>Ads Design</option></select></label>
+          <label class="field">Project Details<textarea id="inqMsg" rows="3" placeholder="Tell us briefly about your business goals..."></textarea></label>
+          <button type="submit" id="inqBtn" class="cta-btn" style="width:100%;justify-content:center">Send Message</button>
+          <p id="formMsg" style="margin:10px 0 0;color:var(--green);font-size:12.5px" hidden></p>
         </form>
       </div>
     </section>
   </main>
+
+  <footer class="site-footer" style="border-top:1px solid var(--line);padding:22px max(22px,calc((100% - 1180px)/2));display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--muted)">
+    <div><b style="color:var(--text)">iDea Thit Digital Solution</b> · Fresh Ideas. Smart Systems.</div>
+    <div style="display:flex;gap:16px;flex-wrap:wrap">
+      <a href="https://www.facebook.com/iDeaThit.digital/" target="_blank" rel="noopener noreferrer">Facebook ↗</a>
+      <a href="https://www.tiktok.com/@ideathitdigital" target="_blank" rel="noopener noreferrer">TikTok ↗</a>
+      <a href="https://t.me/ideathit_ai_bot" target="_blank" rel="noopener noreferrer">Telegram ↗</a>
+    </div>
+  </footer>
 
   <button class="ai-fab" id="aiToggle">✦ Ask iDea Thit AI</button>
   <div class="chat-box" id="chatBox" hidden style="display:flex;flex-direction:column;gap:10px;max-height:440px">
@@ -391,7 +402,8 @@
 
     // 1. Update these URLs with your deployed Cloudflare Worker URLs
     const PUBLIC_API_URL = "https://portfolio-public-api.khantnyithit1.workers.dev";
-    const AI_CHAT_API = ""; // Optional: e.g. "https://khant-ai.khantnyithit1.workers.dev/api/chat"
+    const AI_CHAT_API = "https://idea-thit-ai.khantnyithit1.workers.dev/api/chat";
+    const INQUIRY_API = "https://idea-thit-ai.khantnyithit1.workers.dev/api/inquiry";
 
     let publishedProjects = [];
 
@@ -578,13 +590,43 @@
       }
       const lower = msg.toLowerCase();
       if (lower.includes("price") || lower.includes("ဈေး") || lower.includes("plan")) {
-        appendMsg("Website Care 25,000 MMK/လ၊ AI Chatbot 30,000 MMK/လ၊ E-Commerce 40,000 MMK/လ နဲ့ POS/CRM 60,000 MMK/လ ရှိပါတယ်။ Telegram @KhantNyiiii မှာ အသေးစိတ် ဆွေးနွေးနိုင်ပါတယ်။", false);
+        appendMsg("Website Care 25,000 MMK/လ၊ AI Chatbot 30,000 MMK/လ၊ E-Commerce 40,000 MMK/လ နဲ့ POS/CRM 60,000 MMK/လ ရှိပါတယ်။ Telegram @ideathit_ai_bot မှာ အသေးစိတ် ဆွေးနွေးနိုင်ပါတယ်။", false);
       } else {
-        appendMsg("ကျေးဇူးတင်ပါတယ်! အသေးစိတ် ဆွေးနွေးဖို့ Telegram @KhantNyiiii သို့မဟုတ် Contact tab မှတစ်ဆင့် စာပို့နိုင်ပါတယ်။", false);
+        appendMsg("ကျေးဇူးတင်ပါတယ်! အသေးစိတ် ဆွေးနွေးဖို့ Telegram @ideathit_ai_bot သို့မဟုတ် Contact tab မှတစ်ဆင့် စာပို့နိုင်ပါတယ်။", false);
       }
     });
 
-    document.getElementById("inquiryForm").addEventListener("submit", e => { e.preventDefault(); document.getElementById("formMsg").hidden = false; });
+    document.getElementById("inquiryForm").addEventListener("submit", async e => {
+      e.preventDefault();
+      const msgEl = document.getElementById("formMsg");
+      const btn = document.getElementById("inqBtn");
+      btn.disabled = true;
+      msgEl.hidden = true;
+      try {
+        const res = await fetch(INQUIRY_API, {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify({
+            name: document.getElementById("inqName").value.trim(),
+            phone: document.getElementById("inqPhone").value.trim(),
+            service: `[${document.getElementById("inqService").value}] ${document.getElementById("inqMsg").value.trim()}`.slice(0, 600),
+            website: ""
+          })
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok || !data.ok) throw new Error(data.error || "Unable to send inquiry.");
+        msgEl.style.color = "var(--green)";
+        msgEl.textContent = "Thank you! Your inquiry has been sent.";
+        msgEl.hidden = false;
+        e.target.reset();
+      } catch (err) {
+        msgEl.style.color = "#ff6b6b";
+        msgEl.textContent = err.message;
+        msgEl.hidden = false;
+      } finally {
+        btn.disabled = false;
+      }
+    });
 
     loadPublishedProjects();
   </script>
