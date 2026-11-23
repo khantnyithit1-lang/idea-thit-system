@@ -1,0 +1,24 @@
+{
+  "rewrites": [
+    {
+      "source": "/api/projects",
+      "destination": "https://portfolio-public-api.khantnyithit1.workers.dev/api/projects"
+    },
+    {
+      "source": "/api/projects/:slug*",
+      "destination": "https://portfolio-public-api.khantnyithit1.workers.dev/api/projects/:slug*"
+    },
+    {
+      "source": "/media/:id*",
+      "destination": "https://portfolio-public-api.khantnyithit1.workers.dev/media/:id*"
+    },
+    {
+      "source": "/api/chat",
+      "destination": "https://idea-thit-ai.khantnyithit1.workers.dev/api/chat"
+    },
+    {
+      "source": "/api/inquiry",
+      "destination": "https://idea-thit-ai.khantnyithit1.workers.dev/api/inquiry"
+    }
+  ]
+}
