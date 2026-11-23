@@ -133,4 +133,30 @@ document.querySelectorAll(".tab").forEach(t=>t.addEventListener("click",async()=
 }));
 $("search").addEventListener("input",()=>{clearTimeout(window.searchTimer);window.searchTimer=setTimeout(loadProjects,250);});
 async function refresh(){await Promise.all([loadStats(),loadProjects()]);}
-(async()=>{try{await loadMe();await loadCategories();await refresh();}catch(e){notice(e.message,true);$("projectList").innerHTML='<div class="empty">Access could not be verified. Sign in using your authorized Google account, then reload.</div>';}})();
+async function boot(){
+  try{await loadMe();await loadCategories();await refresh();}
+  catch(e){
+    $("userEmail").textContent="Locked";
+    $("projectList").innerHTML='<div class="empty">Please sign in to manage your projects.</div>';
+    $("loginDialog").showModal();
+  }
+}
+$("loginForm").addEventListener("submit",async e=>{
+  e.preventDefault();
+  $("loginError").hidden=true;
+  try{
+    await api("/api/login",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({password:$("loginPassword").value})});
+    $("loginPassword").value="";
+    $("loginDialog").close();
+    await boot();
+  }catch(err){
+    $("loginError").textContent=err.message;
+    $("loginError").hidden=false;
+  }
+});
+$("logoutBtn").addEventListener("click",async e=>{
+  e.preventDefault();
+  await api("/api/logout",{method:"POST"}).catch(()=>{});
+  location.reload();
+});
+boot();
