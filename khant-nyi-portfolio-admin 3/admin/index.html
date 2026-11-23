@@ -7,7 +7,7 @@
   <link rel="stylesheet" href="/admin.css">
 </head>
 <body>
-  <header class="topbar"><div class="brand"><span class="mark">iT</span><div><b>iDea Thit</b><small>Digital Solution · Admin</small></div></div><div class="user"><span id="userEmail">Checking access…</span><a href="/cdn-cgi/access/logout">Sign out</a></div></header>
+  <header class="topbar"><div class="brand"><span class="mark">iT</span><div><b>iDea Thit</b><small>Digital Solution · Admin</small></div></div><div class="user"><span id="userEmail">Checking access…</span><a href="#" id="logoutBtn">Sign out</a></div></header>
   <main class="wrap">
     <section class="welcome"><div><p class="eyebrow">FRESH IDEAS. SMART SYSTEMS.</p><h1>Portfolio Dashboard</h1><p>Manage projects without changing your live website until you publish.</p></div><button id="newProject" class="primary">＋ New Project</button></section>
     <section class="stats" id="stats"><article><small>All Projects</small><strong id="allCount">—</strong></article><article><small>Published</small><strong id="publishedCount">—</strong></article><article><small>Drafts</small><strong id="draftCount">—</strong></article><article><small>Media Assets</small><strong id="mediaCount">—</strong></article></section>
@@ -30,5 +30,13 @@
     <div class="two"><label>Sort order<input id="sortOrder" type="number" value="0"></label><label class="check"><input id="featured" type="checkbox"> Featured project</label></div>
     <div class="dialog-actions"><button type="button" class="secondary" id="cancelDialog">Cancel</button><button type="submit" class="primary">Save Draft</button></div>
   </form></dialog>
+  <dialog id="loginDialog">
+    <form id="loginForm" method="dialog">
+      <div class="dialog-head"><div><p class="eyebrow">IDEA THIT ADMIN</p><h2>Sign In</h2></div></div>
+      <label>Admin Password<input id="loginPassword" type="password" required placeholder="Enter your admin password"></label>
+      <p id="loginError" class="muted" style="color:var(--red);margin:6px 0 0" hidden></p>
+      <div class="dialog-actions"><button type="submit" class="primary">Sign In</button></div>
+    </form>
+  </dialog>
   <script src="/admin.js"></script>
 </body></html>
