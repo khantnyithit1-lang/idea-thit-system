@@ -54,7 +54,7 @@ async function loadProjects(){
     <div><h3>${escapeHtml(p.title)} <span class="status ${p.status}">${p.status}</span></h3><p>${escapeHtml(p.project_type)} · ${escapeHtml(p.category_name||"No category")} · /${escapeHtml(p.slug)}</p></div>
     <div class="row-actions">
       <button class="small-btn" data-edit="${p.id}">Edit</button>
-      ${p.status!=="published"?`<button class="small-btn publish" data-publish="${p.id}">Publish</button>`:""}
+      ${p.status!=="archived"?`<button class="small-btn publish" data-publish="${p.id}">${p.status==="published"?"Republish":"Publish"}</button>`:""}
       ${p.status==="published"?`<button class="small-btn" data-unpublish="${p.id}">Archive</button>`:""}
       ${p.status==="archived"?`<button class="small-btn" data-restore="${p.id}">Restore to Draft</button>`:""}
     </div></article>`).join("");
