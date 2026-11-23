@@ -193,8 +193,7 @@
           <h2 id="worksTitle">Our Works & Case Studies</h2>
         </div>
         <div class="filters">
-          <button class="filter active" data-type="all">All</button>
-          <button class="filter" data-type="ads-design">Ads Design</button>
+          <button class="filter active" data-type="ads-design">Ads Design</button>
           <button class="filter" data-type="business-system">Business Systems</button>
           <button class="filter" data-type="ecommerce">E-Commerce</button>
         </div>
@@ -401,7 +400,7 @@
     document.querySelectorAll("[data-tab]").forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
     document.querySelectorAll("[data-go]").forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.go)));
 
-    let activeType = "all", activeCategory = "all", lbProject = null, lbIdx = 0, lang = "en";
+    let activeType = "ads-design", activeCategory = "all", lbProject = null, lbIdx = 0, lang = "en";
     const copy = {
       en: {
         tHome:"Home", tWorks:"Works", tAbout:"About Us", tPricing:"Pricing", tContact:"Contact", navCta:"Start Project",
