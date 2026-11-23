@@ -32,52 +32,41 @@ function slugify(s) {
   return String(s || "").toLowerCase().trim()
     .replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 80) || `project-${Date.now()}`;
 }
-function decodeB64Url(value) {
-  const s = value.replace(/-/g, "+").replace(/_/g, "/");
-  const padded = s + "=".repeat((4 - s.length % 4) % 4);
-  return Uint8Array.from(atob(padded), c => c.charCodeAt(0));
+async function hmacHex(secret, data) {
+  const key = await crypto.subtle.importKey(
+    "raw", new TextEncoder().encode(secret), { name: "HMAC", hash: "SHA-256" }, false, ["sign"]
+  );
+  const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(data));
+  return Array.from(new Uint8Array(sig), b => b.toString(16).padStart(2, "0")).join("");
 }
-let jwksCache = null;
-let jwksExpiry = 0;
-
-async function getJwks(domain) {
-  if (jwksCache && Date.now() < jwksExpiry) return jwksCache;
-  const res = await fetch(`https://${domain}/cdn-cgi/access/certs`);
-  if (!res.ok) throw new Error("Unable to retrieve Cloudflare Access signing keys");
-  jwksCache = await res.json();
-  jwksExpiry = Date.now() + 10 * 60 * 1000;
-  return jwksCache;
+function safeEqual(a, b) {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+function parseCookies(header) {
+  const out = {};
+  for (const part of String(header || "").split(";")) {
+    const idx = part.indexOf("=");
+    if (idx > -1) out[part.slice(0, idx).trim()] = decodeURIComponent(part.slice(idx + 1).trim());
+  }
+  return out;
 }
 async function verifyAccess(request, env) {
-  const token = request.headers.get("cf-access-jwt-assertion");
+  const secret = env.ADMIN_PASSWORD;
+  if (!secret) return null;
+  const cookies = parseCookies(request.headers.get("cookie"));
+  const token = cookies.it_session;
   if (!token) return null;
-  try {
-    const parts = token.split(".");
-    if (parts.length !== 3) return null;
-    const header = JSON.parse(new TextDecoder().decode(decodeB64Url(parts[0])));
-    const claims = JSON.parse(new TextDecoder().decode(decodeB64Url(parts[1])));
-    const domain = String(env.ACCESS_TEAM_DOMAIN || "").replace(/^https?:\/\//, "").replace(/\/$/, "");
-    if (!domain || !env.ACCESS_AUD || !env.ADMIN_EMAIL) return null;
-    if (header.alg !== "RS256" || claims.iss !== `https://${domain}`) return null;
-    const aud = Array.isArray(claims.aud) ? claims.aud : [claims.aud];
-    if (!aud.includes(env.ACCESS_AUD)) return null;
-    if (!claims.exp || claims.exp * 1000 < Date.now()) return null;
-    if (claims.nbf && claims.nbf * 1000 > Date.now() + 30000) return null;
-    const keys = await getJwks(domain);
-    const jwk = (keys.keys || []).find(k => k.kid === header.kid);
-    if (!jwk) return null;
-    const key = await crypto.subtle.importKey("jwk", jwk, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
-    const valid = await crypto.subtle.verify(
-      "RSASSA-PKCS1-v1_5", key, decodeB64Url(parts[2]),
-      new TextEncoder().encode(`${parts[0]}.${parts[1]}`)
-    );
-    if (!valid) return null;
-    const email = String(claims.email || "").toLowerCase();
-    if (email !== String(env.ADMIN_EMAIL).toLowerCase()) return null;
-    return { email };
-  } catch {
-    return null;
-  }
+  const parts = token.split(".");
+  if (parts.length !== 2) return null;
+  const [expStr, sig] = parts;
+  const exp = Number(expStr);
+  if (!exp || exp < Date.now()) return null;
+  const expected = await hmacHex(secret, `session:${expStr}`);
+  if (!safeEqual(sig, expected)) return null;
+  return { email: String(env.ADMIN_EMAIL || "admin@ideathit.local") };
 }
 async function log(env, actor, action, entityType, entityId, details = {}) {
   await env.DB.prepare(
@@ -300,9 +289,30 @@ async function adminRoute(request, env, user, url) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === "/api/login" && request.method === "POST") {
+      if (!env.ADMIN_PASSWORD) return json({ error:"ADMIN_PASSWORD is not configured in Worker Variables." },500);
+      const b = await readJson(request).catch(() => ({}));
+      const pwd = String(b.password || "");
+      if (!safeEqual(pwd, String(env.ADMIN_PASSWORD))) return json({ error:"Incorrect admin password." },401);
+      const exp = Date.now() + 7 * 24 * 60 * 60 * 1000;
+      const sig = await hmacHex(env.ADMIN_PASSWORD, `session:${exp}`);
+      return new Response(JSON.stringify({ ok:true, email: env.ADMIN_EMAIL || "admin" }), {
+        status: 200,
+        headers: {
+          ...JSON_HEADERS,
+          "set-cookie": `it_session=${exp}.${sig}; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=${7*24*3600}`
+        }
+      });
+    }
+    if (url.pathname === "/api/logout") {
+      return new Response(JSON.stringify({ ok:true }), {
+        status: 200,
+        headers: { ...JSON_HEADERS, "set-cookie": "it_session=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0" }
+      });
+    }
     if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/media/")) {
       const user = await verifyAccess(request, env);
-      if (!user) return json({ error:"Unauthorized. Sign in with the authorized Google account through Cloudflare Access." },401);
+      if (!user) return json({ error:"Please sign in with your admin password." },401);
       try { return await adminRoute(request,env,user,url); }
       catch (e) { return json({ error: e?.status === 400 ? e.message : "Server error.", detail: e?.message || "Unknown error" }, e?.status || 500); }
     }
