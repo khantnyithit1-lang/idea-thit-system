@@ -112,7 +112,47 @@
     .field input:focus,.field textarea:focus,.field select:focus{border-color:var(--orange)}
 
     .ai-fab{position:fixed;right:20px;bottom:20px;background:var(--orange);color:#1b100b;border:0;border-radius:999px;padding:12px 18px;font-weight:800;font-size:13px;box-shadow:0 10px 30px rgba(255,90,31,.35);display:flex;align-items:center;gap:8px;z-index:25}
-    .chat-box{position:fixed;right:20px;bottom:74px;width:min(330px,calc(100% - 40px));background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;box-shadow:0 18px 45px rgba(0,0,0,.55);z-index:26}
+    .chat-box{
+      position:fixed;right:24px;bottom:88px;
+      width:min(410px,calc(100vw - 40px));
+      height:min(640px,calc(100dvh - 120px));
+      max-height:min(680px,calc(100dvh - 110px)) !important;
+      min-height:420px;
+      background:linear-gradient(160deg,#1b1e24 0%,#14161b 100%);
+      border:1px solid rgba(255,255,255,.12);border-radius:20px;
+      padding:18px;box-shadow:0 24px 70px rgba(0,0,0,.62),0 0 0 1px rgba(255,90,31,.06);
+      z-index:26;backdrop-filter:blur(18px);
+    }
+    .chat-box h4{font-size:15px;letter-spacing:.1px}
+    #chatLog{
+      min-height:0;max-height:none !important;height:auto;flex:1;
+      overflow-y:auto;overscroll-behavior:contain;
+      padding:12px 7px 12px 0 !important;
+      scrollbar-width:thin;scrollbar-color:#444b57 transparent;
+      font-size:13.5px !important;line-height:1.7;
+    }
+    #chatLog>div{padding:12px 14px !important;border:1px solid rgba(255,255,255,.045);border-radius:14px !important}
+    #chatForm{padding-top:10px;border-top:1px solid var(--line);align-items:center}
+    #chatInput{min-width:0;min-height:44px;font-size:13.5px !important;padding:11px 13px !important}
+    #chatForm .cta-btn{min-height:44px;border-radius:11px}
+    #chatBox .icon-btn{width:34px;height:34px;display:grid;place-items:center;border-radius:10px}
+    .ai-fab{transition:transform .2s ease,box-shadow .2s ease}
+    .ai-fab:hover{transform:translateY(-2px);box-shadow:0 14px 36px rgba(255,90,31,.42)}
+    @media(max-width:780px){
+      .chat-box{
+        right:10px;left:10px;bottom:72px;width:auto;
+        height:min(690px,calc(100dvh - 92px));
+        max-height:calc(100dvh - 92px) !important;min-height:360px;
+        padding:15px;border-radius:18px;
+      }
+      #chatLog{font-size:13px !important}
+      .ai-fab{right:14px;bottom:14px}
+    }
+    @media(max-width:420px){
+      .chat-box{right:8px;left:8px;bottom:68px;height:calc(100dvh - 84px);max-height:calc(100dvh - 84px) !important;padding:13px}
+      #chatForm{gap:6px}
+      #chatForm .cta-btn{padding:8px 10px !important}
+    }
     .chat-box h4{margin:0 0 6px;font-size:14px}
     .chat-box p{margin:0 0 10px;font-size:12.5px;color:var(--muted)}
     dialog{width:min(760px,calc(100% - 24px));border:1px solid var(--line);border-radius:18px;background:#14161b;color:var(--text);padding:20px}
@@ -362,11 +402,20 @@
 
   <button class="ai-fab" id="aiToggle">✦ Ask iDea Thit AI</button>
   <div class="chat-box" id="chatBox" hidden style="display:flex;flex-direction:column;gap:10px;max-height:440px">
-    <div style="display:flex;justify-content:space-between;align-items:center">
-      <h4 style="margin:0">iDea Thit AI Assistant</h4>
-      <button class="icon-btn" id="chatClose" style="padding:3px 9px;font-size:14px">×</button>
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;padding:2px 1px 10px;border-bottom:1px solid var(--line)">
+      <div style="display:flex;align-items:center;gap:11px;min-width:0">
+        <div aria-hidden="true" style="width:38px;height:38px;flex:0 0 38px;border-radius:12px;background:rgba(255,90,31,.13);border:1px solid rgba(255,90,31,.25);display:grid;place-items:center;color:var(--orange);font-size:19px;font-weight:900">✦</div>
+        <div style="min-width:0">
+          <h4 style="margin:0 0 3px">iDea Thit AI Assistant</h4>
+          <div style="display:flex;align-items:center;gap:6px;color:var(--muted);font-size:11px">
+            <span aria-hidden="true" style="width:7px;height:7px;border-radius:50%;background:var(--green);display:inline-block"></span>
+            <span>Online · မေးမြန်းနိုင်ပါသည်</span>
+          </div>
+        </div>
+      </div>
+      <button class="icon-btn" id="chatClose" aria-label="Close chat" style="padding:3px 9px;font-size:14px">×</button>
     </div>
-    <div id="chatLog" style="flex:1;overflow:auto;max-height:250px;display:flex;flex-direction:column;gap:8px;font-size:12.5px;padding-right:4px">
+    <div id="chatLog" style="flex:1;overflow:auto;max-height:250px;display:flex;flex-direction:column;gap:8px;font-size:13.5px;line-height:1.7;padding-right:4px">
       <div style="background:var(--panel2);padding:9px 11px;border-radius:10px;color:var(--text)">မင်္ဂလာပါ! iDea Thit Digital Solution မှ ကြိုဆိုပါတယ်။ Website, E-Commerce, AI Chatbot နဲ့ POS/CRM ဝန်ဆောင်မှုများအကြောင်း မေးမြန်းနိုင်ပါတယ်။</div>
     </div>
     <form id="chatForm" style="display:flex;gap:6px">
