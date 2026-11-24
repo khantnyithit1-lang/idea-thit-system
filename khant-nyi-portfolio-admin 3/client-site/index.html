@@ -246,14 +246,16 @@
       </div>
     </section>
 
-    <!-- TAB 2: WORKS -->
+   <!-- TAB 2: WORKS -->
     <section class="tab-panel" id="panel-works" hidden>
       <div class="section-head">
         <div>
           <p class="eyebrow">SELECTED SOLUTIONS</p>
           <h2 id="worksTitle">Our Works & Case Studies</h2>
+          <p id="worksSub" style="color:var(--muted);font-size:14.5px;margin:6px 0 0;max-width:720px">
+            We craft custom designs tailored to your business's unique Brand Identity. Browse our sample works by Business Model below.
+          </p>
         </div>
-
       </div>
       <div class="cat-filters" id="catFilters" hidden></div>
       <div class="grid" id="grid"></div>
@@ -484,15 +486,19 @@
       });
       if (isWorkTab) {
         activeType = name === "sample-design" ? "ads-design" : "demo-website";
-        activeCategory = "all";
+        activeCategory = "";
         document.getElementById("worksTitle").textContent = name === "sample-design"
           ? (lang === "mm" ? "ဒီဇိုင်းနမူနာများ" : "Sample Design")
           : (lang === "mm" ? "Demo Website နမူနာများ" : "Demo Website Samples");
+        document.getElementById("worksSub").textContent = name === "sample-design"
+          ? (lang === "mm"
+              ? "လူကြီးမင်းတို့ လုပ်ငန်း၏ Brand Identity နှင့် အကိုက်ညီဆုံး ဖြစ်စေမည့် ဒီဇိုင်းများကို သီးသန့် ဖန်တီးပေးပါသည်။ အောက်ပါ Business Model (လုပ်ငန်းအမျိုးအစား) အလိုက် နမူနာများကို ရွေးချယ်ကြည့်ရှုနိုင်ပါသည်။"
+              : "We craft custom designs tailored to your business's unique Brand Identity. Browse our sample works by Business Model below.")
+          : (lang === "mm"
+              ? "လူကြီးမင်းတို့ လုပ်ငန်းပုံစံနှင့် ကိုက်ညီမည့် Website နှင့် System နမူနာများကို Business Model အလိုက် ဝင်ရောက်ကြည့်ရှုနိုင်ပါသည်။"
+              : "Explore interactive Website and System demos tailored to fit different Business Models.");
         renderGrid();
       }
-      navTabsEl.classList.remove("open");
-      document.getElementById("menuToggle").textContent = "☰";
-      window.scrollTo({ top: 0, behavior: "smooth" });
     }
     document.querySelectorAll("[data-tab]").forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
     document.querySelectorAll("[data-go]").forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.go)));
@@ -508,7 +514,9 @@
         heroTitle:'Design that sells. <span>Systems</span> that scale your business.',
         heroSub:'iDea Thit Digital Solution helps emerging businesses grow with high-converting Ads Design, Business Websites, E-Commerce Stores, POS/CRM Systems & 24/7 AI Chatbots.',
         heroBtn1:"Explore Our Works", heroBtn2:"View Monthly Plans", homeTag:"Fresh Ideas. Smart Systems.",
-        worksTitle:"Our Works & Case Studies", aboutTitle:"About iDea Thit Digital Solution",
+        worksTitle:"Our Works & Case Studies",
+        worksSub:"We craft custom designs tailored to your business's unique Brand Identity. Browse our sample works by Business Model below.",
+        aboutTitle:"About iDea Thit Digital Solution",
         aboutBio:"iDea Thit Digital Solution is a modern digital studio bridging creative marketing visuals with practical web and automation systems—empowering businesses to look sharper online and run operations faster.",
         visTitle:"Trusted Digital Growth Partner", visBody:"To become a trusted digital growth partner for emerging businesses in Myanmar and beyond—bridging creative storytelling with practical technology.",
         misTitle:"Measurable Design & Reliable Systems", misBody:"To deliver measurable marketing creatives and reliable, easy-to-use web and automation systems tailored to each client's real business workflow.",
@@ -524,7 +532,9 @@
         heroTitle:'ရောင်းအားတက်စေမယ့် ဒီဇိုင်းနဲ့ <span>လုပ်ငန်းချဲ့ထွင်နိုင်မယ့်</span> စနစ်များ',
         heroSub:'iDea Thit Digital Solution သည် Ads Design, Business Website, E-Commerce, POS/CRM နှင့် 24/7 AI Chatbot စနစ်များကို တစ်နေရာတည်းတွင် ဖန်တီးတည်ဆောက်ပေးနေပါသည်။',
         heroBtn1:"လက်ရာများကြည့်ရန်", heroBtn2:"လစဉ်ကြေး Plan များ", homeTag:"ဆန်းသစ်တဲ့ အိုင်ဒီယာ၊ ထိရောက်တဲ့ စနစ်များ",
-        worksTitle:"လက်ရာနမူနာများ", aboutTitle:"iDea Thit Digital Solution အကြောင်း",
+        worksTitle:"လက်ရာနမူနာများ",
+        worksSub:"လူကြီးမင်းတို့ လုပ်ငန်း၏ Brand Identity နှင့် အကိုက်ညီဆုံး ဖြစ်စေမည့် ဒီဇိုင်းများကို သီးသန့် ဖန်တီးပေးပါသည်။ အောက်ပါ Business Model (လုပ်ငန်းအမျိုးအစား) အလိုက် နမူနာများကို ရွေးချယ်ကြည့်ရှုနိုင်ပါသည်။",
+        aboutTitle:"iDea Thit Digital Solution အကြောင်း",
         aboutBio:"iDea Thit Digital Solution သည် စီးပွားရေးလုပ်ငန်းများ၏ အွန်လိုင်းပုံရိပ်နှင့် လုပ်ငန်းလည်ပတ်မှုစနစ်များကို တစ်ပြိုင်နက်တည်း အဆင့်မြှင့်တင်ပေးသည့် Digital Studio ဖြစ်ပါသည်။",
         visTitle:"ယုံကြည်စိတ်ချရဆုံး Digital Partner", visBody:"မြန်မာနိုင်ငံနှင့် ဒေသတွင်း စီးပွားရေးလုပ်ငန်းများအတွက် ဖန်တီးမှုအားကောင်းတဲ့ ဒီဇိုင်းနဲ့ လက်တွေ့အသုံးဝင်တဲ့ နည်းပညာစနစ်တွေကို ပေါင်းစပ်ပေးနိုင်တဲ့ ယုံကြည်စိတ်ချရဆုံး Digital Partner ဖြစ်လာစေရန်။",
         misTitle:"ရလဒ်ထွက်သော ဒီဇိုင်းနှင့် စိတ်ချရသော စနစ်", misBody:"လုပ်ငန်းတစ်ခုချင်းစီရဲ့ တကယ့်လိုအပ်ချက်နဲ့ ကိုက်ညီပြီး အသုံးပြုရလွယ်ကူတဲ့ Web/System များနဲ့ ရလဒ်ထွက်တဲ့ Ads Design များကို စေတနာအပြည့်ဖြင့် တည်ဆောက်ပေးရန်။",
