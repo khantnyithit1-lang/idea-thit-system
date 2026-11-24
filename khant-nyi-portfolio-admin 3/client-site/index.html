@@ -154,7 +154,8 @@
 
     <nav class="nav-tabs" aria-label="Main navigation">
       <button class="nav-tab active" data-tab="home" id="tHome">Home</button>
-      <button class="nav-tab" data-tab="works" id="tWorks">Works</button>
+      <button class="nav-tab" data-tab="sample-design" id="tSampleDesign">Sample Design</button>
+      <button class="nav-tab" data-tab="demo-website" id="tDemoWebsite">Demo Website</button>
       <button class="nav-tab" data-tab="about" id="tAbout">About Us</button>
       <button class="nav-tab" data-tab="pricing" id="tPricing">Pricing</button>
       <button class="nav-tab" data-tab="contact" id="tContact">Contact</button>
@@ -212,11 +213,7 @@
           <p class="eyebrow">SELECTED SOLUTIONS</p>
           <h2 id="worksTitle">Our Works & Case Studies</h2>
         </div>
-        <div class="filters">
-          <button class="filter active" data-type="ads-design">Ads Design</button>
-          <button class="filter" data-type="business-system">Business Systems</button>
-          <button class="filter" data-type="ecommerce">E-Commerce</button>
-        </div>
+
       </div>
       <div class="cat-filters" id="catFilters" hidden></div>
       <div class="grid" id="grid"></div>
@@ -430,8 +427,20 @@
       document.getElementById("menuToggle").textContent = open ? "✕" : "☰";
     });
     function switchTab(name) {
+      if (name === "works") name = "sample-design";
+      const isWorkTab = name === "sample-design" || name === "demo-website";
       document.querySelectorAll(".nav-tab").forEach(t => t.classList.toggle("active", t.dataset.tab === name));
-      document.querySelectorAll(".tab-panel").forEach(p => { p.hidden = p.id !== `panel-${name}`; });
+      document.querySelectorAll(".tab-panel").forEach(p => {
+        p.hidden = p.id !== (isWorkTab ? "panel-works" : `panel-${name}`);
+      });
+      if (isWorkTab) {
+        activeType = name === "sample-design" ? "ads-design" : "demo-website";
+        activeCategory = "all";
+        document.getElementById("worksTitle").textContent = name === "sample-design"
+          ? (lang === "mm" ? "ဒီဇိုင်းနမူနာများ" : "Sample Design")
+          : (lang === "mm" ? "Demo Website နမူနာများ" : "Demo Website Samples");
+        renderGrid();
+      }
       navTabsEl.classList.remove("open");
       document.getElementById("menuToggle").textContent = "☰";
       window.scrollTo({ top: 0, behavior: "smooth" });
@@ -440,9 +449,13 @@
     document.querySelectorAll("[data-go]").forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.go)));
 
     let activeType = "ads-design", activeCategory = "all", lbProject = null, lbIdx = 0, lang = "en";
+    function matchesActiveType(project) {
+      if (activeType === "demo-website") return ["business-system", "ecommerce"].includes(project.project_type);
+      return project.project_type === activeType;
+    }
     const copy = {
       en: {
-        tHome:"Home", tWorks:"Works", tAbout:"About Us", tPricing:"Pricing", tContact:"Contact", navCta:"Start Project",
+        tHome:"Home", tSampleDesign:"Sample Design", tDemoWebsite:"Demo Website", tAbout:"About Us", tPricing:"Pricing", tContact:"Contact", navCta:"Start Project",
         heroTitle:'Design that sells. <span>Systems</span> that scale your business.',
         heroSub:'iDea Thit Digital Solution helps emerging businesses grow with high-converting Ads Design, Business Websites, E-Commerce Stores, POS/CRM Systems & 24/7 AI Chatbots.',
         heroBtn1:"Explore Our Works", heroBtn2:"View Monthly Plans", homeTag:"Fresh Ideas. Smart Systems.",
@@ -458,7 +471,7 @@
         planTitle:"Monthly Subscription Plans", contactTitle:"Start Your Project With Us"
       },
       mm: {
-        tHome:"ပင်မစာမျက်နှာ", tWorks:"လက်ရာများ", tAbout:"ကျွန်ုပ်တို့အကြောင်း", tPricing:"ဈေးနှုန်းများ", tContact:"ဆက်သွယ်ရန်", navCta:"စတင်ဆွေးနွေးမည်",
+        tHome:"ပင်မစာမျက်နှာ", tSampleDesign:"ဒီဇိုင်းနမူနာများ", tDemoWebsite:"Demo Website နမူနာများ", tAbout:"ကျွန်ုပ်တို့အကြောင်း", tPricing:"ဈေးနှုန်းများ", tContact:"ဆက်သွယ်ရန်", navCta:"စတင်ဆွေးနွေးမည်",
         heroTitle:'ရောင်းအားတက်စေမယ့် ဒီဇိုင်းနဲ့ <span>လုပ်ငန်းချဲ့ထွင်နိုင်မယ့်</span> စနစ်များ',
         heroSub:'iDea Thit Digital Solution သည် Ads Design, Business Website, E-Commerce, POS/CRM နှင့် 24/7 AI Chatbot စနစ်များကို တစ်နေရာတည်းတွင် ဖန်တီးတည်ဆောက်ပေးနေပါသည်။',
         heroBtn1:"လက်ရာများကြည့်ရန်", heroBtn2:"လစဉ်ကြေး Plan များ", homeTag:"ဆန်းသစ်တဲ့ အိုင်ဒီယာ၊ ထိရောက်တဲ့ စနစ်များ",
@@ -476,7 +489,7 @@
     };
 
     function renderCategoryFilters() {
-      const typeList = publishedProjects.filter(p => activeType === "all" || p.project_type === activeType);
+      const typeList = publishedProjects.filter(matchesActiveType);
       const cats = [...new Set(typeList.map(p => p.category_name).filter(Boolean))];
       const wrap = document.getElementById("catFilters");
       if (!cats.length) { wrap.hidden = true; wrap.innerHTML = ""; return; }
@@ -489,7 +502,7 @@
     function renderGrid() {
       renderCategoryFilters();
       const list = publishedProjects.filter(p =>
-        (activeType === "all" || p.project_type === activeType) &&
+        matchesActiveType(p) &&
         (activeCategory === "all" || p.category_name === activeCategory)
       );
       const grid = document.getElementById("grid");
@@ -532,10 +545,6 @@
     document.getElementById("lbClose").onclick = () => document.getElementById("lightbox").close();
     document.getElementById("lbPrev").onclick = () => { lbIdx = (lbIdx - 1 + lbProject.images.length) % lbProject.images.length; updateLightbox(); };
     document.getElementById("lbNext").onclick = () => { lbIdx = (lbIdx + 1) % lbProject.images.length; updateLightbox(); };
-    document.querySelectorAll(".filter").forEach(b => b.addEventListener("click", () => {
-      document.querySelectorAll(".filter").forEach(x => x.classList.toggle("active", x === b));
-      activeType = b.dataset.type; activeCategory = "all"; renderGrid();
-    }));
     document.getElementById("catFilters").addEventListener("click", e => {
       const btn = e.target.closest("[data-cat]");
       if (!btn) return;
