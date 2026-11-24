@@ -541,18 +541,27 @@
       const typeList = publishedProjects.filter(matchesActiveType);
       const cats = [...new Set(typeList.map(p => p.category_name).filter(Boolean))];
       const wrap = document.getElementById("catFilters");
-      if (!cats.length) { wrap.hidden = true; wrap.innerHTML = ""; return; }
-      if (activeCategory !== "all" && !cats.includes(activeCategory)) activeCategory = "all";
+      if (!cats.length) { 
+        wrap.hidden = true; 
+        wrap.innerHTML = ""; 
+        activeCategory = "";
+        return; 
+      }
+      // "All Categories" မပါတော့ဘဲ ပထမဆုံး Category ကို Default အလိုအလျောက် ရွေးပေးထားမည်
+      if (!activeCategory || activeCategory === "all" || !cats.includes(activeCategory)) {
+        activeCategory = cats[0];
+      }
       wrap.hidden = false;
-      wrap.innerHTML = [`<button class="cat-pill ${activeCategory === "all" ? "active" : ""}" data-cat="all">All Categories</button>`]
-        .concat(cats.map(c => `<button class="cat-pill ${activeCategory === c ? "active" : ""}" data-cat="${c}">${c}</button>`))
+      wrap.innerHTML = cats
+        .map(c => `<button class="cat-pill ${activeCategory === c ? "active" : ""}" data-cat="${c}">${c}</button>`)
         .join("");
     }
+
     function renderGrid() {
       renderCategoryFilters();
       const list = publishedProjects.filter(p =>
         matchesActiveType(p) &&
-        (activeCategory === "all" || p.category_name === activeCategory)
+        (!activeCategory || p.category_name === activeCategory)
       );
       const grid = document.getElementById("grid");
       if (!list.length) {
