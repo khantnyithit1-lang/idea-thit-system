@@ -4,7 +4,7 @@ var __name = (target, value) => __defProp(target, "name", { value, configurable:
 var JSON_HEADERS = { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" };
 var HTML_HEADERS = { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" };
 var MAX_UPLOAD = 3.5 * 1024 * 1024;
-var ALLOWED_TYPES = /* @__PURE__ */ new Set(["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif"]);
+var ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif"]);
 var MIME_EXT = {
   "image/jpeg": "jpg",
   "image/png": "png",
@@ -62,7 +62,7 @@ var DASHBOARD_HTML = `<!DOCTYPE html>
     .section-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
     .section-head h2 { margin: 0; font-size: 18px; }
     .filter-controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-    input, select, button.action-btn { font-family: 'Inter', 'Noto Sans Myanmar', sans-serif; font-size: 13px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); padding: 8px 12px; }
+    input, select, textarea, button.action-btn { font-family: 'Inter', 'Noto Sans Myanmar', sans-serif; font-size: 13px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); padding: 8px 12px; }
     .project-list { display: flex; flex-direction: column; gap: 12px; }
     .project-row { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
     .project-title-line { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
@@ -75,6 +75,11 @@ var DASHBOARD_HTML = `<!DOCTYPE html>
     .notice { margin-bottom: 16px; padding: 10px 14px; border-radius: 8px; font-size: 13px; display: none; }
     .notice.ok { display: block; background: var(--ok-bg); color: var(--ok-text); }
     .notice.err { display: block; background: var(--err-bg); color: var(--err-text); }
+    dialog { background: var(--card); color: var(--text); border: 1px solid var(--border); border-radius: 12px; padding: 20px; max-width: 560px; width: calc(100% - 32px); }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.7); }
+    .field { margin-bottom: 12px; display: flex; flex-direction: column; gap: 6px; }
+    .field label { font-size: 13px; color: var(--muted); }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
   </style>
 </head>
 <body>
@@ -98,7 +103,11 @@ var DASHBOARD_HTML = `<!DOCTYPE html>
         <h1>Portfolio Dashboard</h1>
         <p class="subtitle">Manage projects without changing your live website until you publish.</p>
       </div>
-      <button class="btn-primary" id="newProjectBtn" type="button">+ New Project</button>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button class="action-btn" id="uploadMediaBtn" type="button">+ Upload Image</button>
+        <input id="mediaFileInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif,image/avif" hidden />
+        <button class="btn-primary" id="newProjectBtn" type="button">+ New Project</button>
+      </div>
     </div>
     <section class="stats">
       <div class="stat-card"><div class="stat-label">All Projects</div><div class="stat-val" id="statAll">0</div></div>
@@ -126,12 +135,48 @@ var DASHBOARD_HTML = `<!DOCTYPE html>
     </div>
     <div id="listContainer" class="project-list"></div>
   </div>
+
+  <dialog id="projectModal">
+    <form id="projectForm">
+      <h3 id="modalTitle" style="margin:0 0 14px;">New Project</h3>
+      <input type="hidden" id="projectId" />
+      <div class="field"><label for="pTitle">Title *</label><input id="pTitle" required /></div>
+      <div class="field"><label for="pSlug">Slug</label><input id="pSlug" placeholder="auto-generated if empty" /></div>
+      <div class="field">
+        <label for="pType">Project Type</label>
+        <select id="pType">
+          <option value="ads-design">ads-design</option>
+          <option value="business-system">business-system</option>
+          <option value="ecommerce">ecommerce</option>
+        </select>
+      </div>
+      <div class="field"><label for="pCategory">Category</label><select id="pCategory"><option value="">No category</option></select></div>
+      <div class="field"><label for="pDemoUrl">Demo URL</label><input id="pDemoUrl" type="url" placeholder="https://..." /></div>
+      <div class="field"><label for="pSummary">Summary</label><textarea id="pSummary" rows="2"></textarea></div>
+      <div class="field"><label for="pDescription">Description</label><textarea id="pDescription" rows="4"></textarea></div>
+      <div class="field"><label for="pSortOrder">Sort Order</label><input id="pSortOrder" type="number" value="0" /></div>
+      <div class="field"><label><input id="pFeatured" type="checkbox" /> Featured</label></div>
+      <div class="modal-actions">
+        <button class="action-btn" type="button" id="cancelModalBtn">Cancel</button>
+        <button class="btn-primary" type="submit">Save Draft</button>
+      </div>
+    </form>
+  </dialog>
+
   <script>
     var currentStatus = "all";
+    var categoriesCache = [];
     var noticeBox = document.getElementById("noticeBox");
     var categoryFilter = document.getElementById("categoryFilter");
     var searchInput = document.getElementById("searchInput");
     var listContainer = document.getElementById("listContainer");
+    var projectModal = document.getElementById("projectModal");
+
+    function esc(s) {
+      return String(s || "").replace(/[&<>"']/g, function (c) {
+        return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
+      });
+    }
 
     function showNotice(msg, isErr) {
       noticeBox.textContent = msg;
@@ -160,12 +205,20 @@ var DASHBOARD_HTML = `<!DOCTYPE html>
       var res = await fetch("/api/categories");
       if (!res.ok) return;
       var data = await res.json();
-      var cats = data.categories || [];
-      for (var i = 0; i < cats.length; i++) {
-        var opt = document.createElement("option");
-        opt.value = cats[i].id;
-        opt.textContent = cats[i].name;
-        categoryFilter.appendChild(opt);
+      categoriesCache = data.categories || [];
+      categoryFilter.innerHTML = '<option value="all">All Categories</option><option value="uncategorized">Uncategorized</option>';
+      var pCat = document.getElementById("pCategory");
+      pCat.innerHTML = '<option value="">No category</option>';
+      for (var i = 0; i < categoriesCache.length; i++) {
+        var opt1 = document.createElement("option");
+        opt1.value = categoriesCache[i].id;
+        opt1.textContent = categoriesCache[i].name;
+        categoryFilter.appendChild(opt1);
+
+        var opt2 = document.createElement("option");
+        opt2.value = categoriesCache[i].id;
+        opt2.textContent = categoriesCache[i].name;
+        pCat.appendChild(opt2);
       }
     }
 
@@ -173,7 +226,7 @@ var DASHBOARD_HTML = `<!DOCTYPE html>
       if (currentStatus === "media") {
         document.getElementById("sectionTitle").textContent = "Media Library";
         var mRes = await fetch("/api/media");
-        if (!mRes.ok) return;
+        if (!mRes.ok) return showNotice("Failed to load media.", true);
         var mData = await mRes.json();
         var q = searchInput.value.trim().toLowerCase();
         var items = (mData.media || []).filter(function (m) {
@@ -186,14 +239,14 @@ var DASHBOARD_HTML = `<!DOCTYPE html>
         listContainer.innerHTML = items.map(function (m) {
           return '<div class="project-row">' +
             '<div style="display:flex;align-items:center;gap:14px;">' +
-            '<img src="/media/' + m.id + '" alt="' + (m.original_name || "") + '" style="width:72px;height:54px;object-fit:cover;border-radius:8px;border:1px solid var(--border);" />' +
+            '<img src="/media/' + esc(m.id) + '" alt="' + esc(m.original_name) + '" style="width:72px;height:54px;object-fit:cover;border-radius:8px;border:1px solid var(--border);" />' +
             '<div>' +
-            '<div class="project-title" style="font-size:14px;">' + (m.original_name || "") + '</div>' +
-            '<div class="project-meta">' + Math.round((m.size_bytes || 0) / 1024) + ' KB · Used in ' + (m.used_count || 0) + ' project(s)</div>' +
+            '<div class="project-title" style="font-size:14px;">' + esc(m.original_name) + '</div>' +
+            '<div class="project-meta">' + Math.round((m.size_bytes || 0) / 1024) + ' KB · Used in ' + Number(m.used_count || 0) + ' project(s)</div>' +
             '</div>' +
             '</div>' +
             '<div class="row-actions">' +
-            '<button class="action-btn" type="button" onclick="deleteMedia(\'' + m.id + '\')">Delete</button>' +
+            '<button class="action-btn" type="button" onclick="deleteMedia(\'' + esc(m.id) + '\')">Delete</button>' +
             '</div>' +
             '</div>';
         }).join("");
@@ -207,7 +260,7 @@ var DASHBOARD_HTML = `<!DOCTYPE html>
         q: searchInput.value.trim()
       });
       var pRes = await fetch("/api/projects?" + params.toString());
-      if (!pRes.ok) return;
+      if (!pRes.ok) return showNotice("Failed to load projects.", true);
       var pData = await pRes.json();
       var projects = pData.projects || [];
       if (!projects.length) {
@@ -220,21 +273,98 @@ var DASHBOARD_HTML = `<!DOCTYPE html>
         return '<div class="project-row">' +
           '<div>' +
           '<div class="project-title-line">' +
-          '<span class="project-title">' + p.title + '</span>' +
-          '<span class="' + badgeClass + '">' + p.status + '</span>' +
+          '<span class="project-title">' + esc(p.title) + '</span>' +
+          '<span class="' + badgeClass + '">' + esc(p.status) + '</span>' +
           '</div>' +
-          '<div class="project-meta">' + p.project_type + ' · ' + catLabel + ' · /' + p.slug + ' · ' + (p.media_count || 0) + ' media</div>' +
+          '<div class="project-meta">' + esc(p.project_type) + ' · ' + esc(catLabel) + ' · /' + esc(p.slug) + ' · ' + Number(p.media_count || 0) + ' media</div>' +
           '</div>' +
           '<div class="row-actions">' +
-          '<button class="action-btn" type="button" onclick="republishProject(\'' + p.id + '\')">Republish</button>' +
-          '<button class="action-btn" type="button" onclick="archiveProject(\'' + p.id + '\')">Archive</button>' +
+          '<button class="action-btn" type="button" onclick="openEditModal(\'' + esc(p.id) + '\')">Edit</button>' +
+          '<button class="action-btn" type="button" onclick="republishProject(\'' + esc(p.id) + '\')">Publish</button>' +
+          '<button class="action-btn" type="button" onclick="archiveProject(\'' + esc(p.id) + '\')">Archive</button>' +
           '</div>' +
           '</div>';
       }).join("");
     }
 
+    function openNewModal() {
+      document.getElementById("projectForm").reset();
+      document.getElementById("projectId").value = "";
+      document.getElementById("modalTitle").textContent = "New Project";
+      projectModal.showModal();
+    }
+
+    async function openEditModal(id) {
+      var res = await fetch("/api/projects/" + encodeURIComponent(id));
+      var data = await res.json();
+      if (!res.ok || !data.project) return showNotice(data.error || "Could not load project.", true);
+      var p = data.project;
+      document.getElementById("projectId").value = p.id;
+      document.getElementById("modalTitle").textContent = "Edit Project";
+      document.getElementById("pTitle").value = p.title || "";
+      document.getElementById("pSlug").value = p.slug || "";
+      document.getElementById("pType").value = p.project_type || "ads-design";
+      document.getElementById("pCategory").value = p.category_id || "";
+      document.getElementById("pDemoUrl").value = p.demo_url || "";
+      document.getElementById("pSummary").value = p.summary || "";
+      document.getElementById("pDescription").value = p.description || "";
+      document.getElementById("pSortOrder").value = p.sort_order != null ? p.sort_order : 0;
+      document.getElementById("pFeatured").checked = !!p.featured;
+      projectModal.showModal();
+    }
+
+    document.getElementById("newProjectBtn").addEventListener("click", openNewModal);
+    document.getElementById("cancelModalBtn").addEventListener("click", function () {
+      projectModal.close();
+    });
+
+    document.getElementById("projectForm").addEventListener("submit", async function (e) {
+      e.preventDefault();
+      var id = document.getElementById("projectId").value;
+      var payload = {
+        title: document.getElementById("pTitle").value,
+        slug: document.getElementById("pSlug").value,
+        project_type: document.getElementById("pType").value,
+        category_id: document.getElementById("pCategory").value || null,
+        demo_url: document.getElementById("pDemoUrl").value.trim(),
+        summary: document.getElementById("pSummary").value,
+        description: document.getElementById("pDescription").value,
+        sort_order: Number(document.getElementById("pSortOrder").value || 0),
+        featured: document.getElementById("pFeatured").checked
+      };
+      var url = id ? "/api/projects/" + encodeURIComponent(id) : "/api/projects";
+      var method = id ? "PUT" : "POST";
+      var res = await fetch(url, {
+        method: method,
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+      var data = await res.json();
+      if (!res.ok) return showNotice(data.error || "Save failed.", true);
+      projectModal.close();
+      showNotice(id ? "Project updated." : "Draft created.");
+      await Promise.all([loadMeAndStats(), loadCurrentView()]);
+    });
+
+    document.getElementById("uploadMediaBtn").addEventListener("click", function () {
+      document.getElementById("mediaFileInput").click();
+    });
+
+    document.getElementById("mediaFileInput").addEventListener("change", async function (e) {
+      var file = e.target.files && e.target.files[0];
+      if (!file) return;
+      var form = new FormData();
+      form.append("file", file);
+      var res = await fetch("/api/media", { method: "POST", body: form });
+      var data = await res.json();
+      e.target.value = "";
+      if (!res.ok) return showNotice(data.error || "Upload failed.", true);
+      showNotice("Image uploaded.");
+      await Promise.all([loadMeAndStats(), loadCurrentView()]);
+    });
+
     async function republishProject(id) {
-      var res = await fetch("/api/projects/" + id + "/publish", { method: "POST" });
+      var res = await fetch("/api/projects/" + encodeURIComponent(id) + "/publish", { method: "POST" });
       var data = await res.json();
       if (!res.ok) return showNotice(data.error || "Publish failed.", true);
       showNotice("Published version " + data.version_number + ".");
@@ -242,7 +372,7 @@ var DASHBOARD_HTML = `<!DOCTYPE html>
     }
 
     async function archiveProject(id) {
-      var res = await fetch("/api/projects/" + id, { method: "DELETE" });
+      var res = await fetch("/api/projects/" + encodeURIComponent(id), { method: "DELETE" });
       var data = await res.json();
       if (!res.ok) return showNotice(data.error || "Archive failed.", true);
       showNotice("Project archived.");
@@ -250,7 +380,7 @@ var DASHBOARD_HTML = `<!DOCTYPE html>
     }
 
     async function deleteMedia(id) {
-      var res = await fetch("/api/media/" + id, { method: "DELETE" });
+      var res = await fetch("/api/media/" + encodeURIComponent(id), { method: "DELETE" });
       var data = await res.json();
       if (!res.ok) return showNotice(data.error || "Cannot delete media.", true);
       showNotice("Media deleted.");
@@ -282,6 +412,11 @@ function json(data, status = 200) {
   return new Response(JSON.stringify(data), { status, headers: JSON_HEADERS });
 }
 __name(json, "json");
+
+function html(body, status = 200) {
+  return new Response(body, { status, headers: HTML_HEADERS });
+}
+__name(html, "html");
 
 async function readJson(request) {
   try {
@@ -665,96 +800,71 @@ async function adminRoute(request, env, user, url) {
     if (!(file instanceof File)) return json({ error: "Choose an image file." }, 400);
     if (!ALLOWED_TYPES.has(file.type)) return json({ error: "Only JPG, PNG, WebP, GIF and AVIF images are allowed." }, 415);
     if (file.size <= 0 || file.size > MAX_UPLOAD) return json({ error: "Image must be under 3.5 MB for D1 storage." }, 413);
-    const id = uuid(), key = "d1/" + id + "." + MIME_EXT[file.type];
     const bytes = new Uint8Array(await file.arrayBuffer());
+    const id = uuid();
+    const ext = MIME_EXT[file.type] || "bin";
+    const objectKey = `media/${id}.${ext}`;
     const b64 = bytesToBase64(bytes);
-    await env.DB.prepare("INSERT INTO media_assets (id,object_key,original_name,content_type,size_bytes,data_base64) VALUES (?,?,?,?,?,?)")
-      .bind(id, key, file.name, file.type, file.size, b64).run();
+    await env.DB.prepare(
+      "INSERT INTO media_assets (id,object_key,original_name,content_type,size_bytes,data_base64) VALUES (?,?,?,?,?,?)"
+    ).bind(id, objectKey, file.name, file.type, file.size, b64).run();
     await log(env, user.email, "upload", "media", id, { name: file.name, size: file.size });
-    return json({ id, object_key: key, original_name: file.name, content_type: file.type, size_bytes: file.size, used_count: 0 }, 201);
+    return json({ id, object_key: objectKey, original_name: file.name, size_bytes: file.size }, 201);
   }
 
   const mediaDeleteMatch = path.match(/^\/api\/media\/([a-f0-9-]+)$/i);
   if (mediaDeleteMatch && method === "DELETE") {
-    const mediaId = mediaDeleteMatch[1];
-    const asset = await env.DB.prepare("SELECT id, original_name FROM media_assets WHERE id=?").bind(mediaId).first();
-    if (!asset) return json({ error: "Media not found." }, 404);
-    const { results: usage } = await env.DB.prepare("SELECT p.id, p.title FROM project_media pm JOIN projects p ON p.id = pm.project_id WHERE pm.media_id=?").bind(mediaId).all();
-    if (usage && usage.length > 0) {
-      return json({
-        error: "This image is currently assigned to one or more projects. Remove it from those projects first.",
-        used_by: usage
-      }, 409);
-    }
-    await env.DB.prepare("DELETE FROM media_assets WHERE id=?").bind(mediaId).run();
-    await log(env, user.email, "delete", "media", mediaId, { name: asset.original_name });
-    return json({ ok: true, id: mediaId });
-  }
-
-  const mediaMatch = path.match(/^\/media\/([a-f0-9-]+)$/i);
-  if (mediaMatch && method === "GET") {
-    const item = await env.DB.prepare("SELECT content_type,data_base64 FROM media_assets WHERE id=?").bind(mediaMatch[1]).first();
-    if (!item || !item.data_base64) return new Response("Not found", { status: 404 });
-    return new Response(base64ToBytes(item.data_base64), {
-      headers: {
-        "content-type": item.content_type,
-        "cache-control": "private, max-age=3600",
-        "x-content-type-options": "nosniff"
-      }
-    });
-  }
-
-  if (path === "/api/activity" && method === "GET") {
-    const { results } = await env.DB.prepare("SELECT * FROM activity_logs ORDER BY created_at DESC LIMIT 100").all();
-    return json({ logs: results || [] });
+    const id = mediaDeleteMatch[1];
+    const used = await env.DB.prepare("SELECT COUNT(*) AS cnt FROM project_media WHERE media_id=?").bind(id).first();
+    if (Number(used?.cnt || 0) > 0) return json({ error: "Cannot delete image used by a project." }, 409);
+    await env.DB.prepare("DELETE FROM media_assets WHERE id=?").bind(id).run();
+    await log(env, user.email, "delete", "media", id);
+    return json({ ok: true });
   }
 
   return json({ error: "Not found." }, 404);
 }
 __name(adminRoute, "adminRoute");
 
-var index_default = {
+export default {
   async fetch(request, env) {
     const url = new URL(request.url);
-    if (url.pathname === "/api/login" && request.method === "POST") {
-      if (!env.ADMIN_PASSWORD) return json({ error: "ADMIN_PASSWORD is not configured in Worker Variables." }, 500);
-      const b = await readJson(request).catch(() => ({}));
-      const pwd = String(b.password || "");
-      if (!safeEqual(pwd, String(env.ADMIN_PASSWORD))) return json({ error: "Incorrect admin password." }, 401);
-      const exp = Date.now() + 7 * 24 * 60 * 60 * 1e3;
-      const sig = await hmacHex(env.ADMIN_PASSWORD, "session:" + exp);
-      return new Response(JSON.stringify({ ok: true, email: env.ADMIN_EMAIL || "admin" }), {
-        status: 200,
+    const path = url.pathname;
+
+    if (path === "/api/logout") {
+      return new Response(null, {
+        status: 302,
         headers: {
-          ...JSON_HEADERS,
-          "set-cookie": "it_session=" + exp + "." + sig + "; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=" + (7 * 24 * 3600)
+          "location": "/",
+          "set-cookie": "it_session=; Path=/; HttpOnly; Secure; SameSite=Lax; Max-Age=0"
         }
       });
     }
-    if (url.pathname === "/api/logout") {
-      return new Response(JSON.stringify({ ok: true }), {
+
+    const mediaServeMatch = path.match(/^\/media\/([a-f0-9-]+)$/i);
+    if (mediaServeMatch && request.method === "GET") {
+      if (!env.DB) return new Response("Database binding missing", { status: 500 });
+      const row = await env.DB.prepare("SELECT content_type, data_base64 FROM media_assets WHERE id=?").bind(mediaServeMatch[1]).first();
+      if (!row || !row.data_base64) return new Response("Not found", { status: 404 });
+      return new Response(base64ToBytes(row.data_base64), {
         status: 200,
-        headers: { ...JSON_HEADERS, "set-cookie": "it_session=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0" }
+        headers: {
+          "content-type": row.content_type || "application/octet-stream",
+          "cache-control": "public, max-age=86400"
+        }
       });
     }
-    if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/media/")) {
-      const user = await verifyAccess(request, env);
-      if (!user) return json({ error: "Please sign in with your admin password." }, 401);
-      try {
-        return await adminRoute(request, env, user, url);
-      } catch (e) {
-        return json({ error: e?.status === 400 ? e.message : "Server error.", detail: e?.message || "Unknown error" }, e?.status || 500);
-      }
+
+    const user = await verifyAccess(request, env);
+    if (!user) {
+      if (path.startsWith("/api/")) return json({ error: "Unauthorized" }, 401);
+      return html(
+        `<!doctype html><html><head><meta charset="utf-8"><title>Admin Login</title><style>body{font-family:sans-serif;background:#0c0a09;color:#f5f5f4;display:grid;place-items:center;min-height:100vh;margin:0}form{background:#181412;border:1px solid #29221e;padding:24px;border-radius:12px;width:min(360px,90vw)}input,button{width:100%;padding:10px;margin-top:10px;border-radius:8px;border:1px solid #29221e;background:#0c0a09;color:#fff}button{background:#f97316;border:none;font-weight:700;cursor:pointer}#err{color:#f87171;font-size:13px;margin-top:8px}</style></head><body><form id="f"><h2 style="margin:0 0 8px;">Admin Sign In</h2><input type="password" id="pw" placeholder="Admin password" required /><button type="submit">Sign In</button><div id="err"></div></form><script>document.getElementById("f").addEventListener("submit",async(e)=>{e.preventDefault();const r=await fetch("/api/login",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({password:document.getElementById("pw").value})});const d=await r.json().catch(()=>({}));if(!r.ok){document.getElementById("err").textContent=d.error||"Login failed";return;}location.reload();});<\/script></body></html>`
+      );
     }
-    if (request.method === "GET" && (url.pathname === "/" || url.pathname === "/index.html" || url.pathname === "/admin")) {
-      return new Response(DASHBOARD_HTML, { headers: HTML_HEADERS });
-    }
-    if (env.ASSETS && typeof env.ASSETS.fetch === "function") {
-      return env.ASSETS.fetch(request);
-    }
-    return new Response("Not found.", { status: 404 });
+
+    if (!env.DB) return json({ error: "D1 binding 'DB' is not configured." }, 500);
+    if (path.startsWith("/api/")) return adminRoute(request, env, user, url);
+    return html(DASHBOARD_HTML);
   }
-};
-export {
-  index_default as default
 };
