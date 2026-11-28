@@ -1,43 +1,760 @@
-<!doctype html>
+var __defProp = Object.defineProperty;
+var __name = (target, value) => __defProp(target, "name", { value, configurable: true });
+
+var JSON_HEADERS = { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" };
+var HTML_HEADERS = { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" };
+var MAX_UPLOAD = 3.5 * 1024 * 1024;
+var ALLOWED_TYPES = /* @__PURE__ */ new Set(["image/jpeg", "image/png", "image/webp", "image/gif", "image/avif"]);
+var MIME_EXT = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+  "image/gif": "gif",
+  "image/avif": "avif"
+};
+
+var DASHBOARD_HTML = `<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="robots" content="noindex,nofollow">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%230d0e11'/%3E%3Ccircle cx='34' cy='27' r='8' fill='%23ff5a1f'/%3E%3Cpath d='M34 10V16M20 16L24.5 20.5M48 16L43.5 20.5' stroke='%23ff5a1f' stroke-width='4.5' stroke-linecap='round'/%3E%3Cpath d='M26 43L42 34V80H26V43Z' fill='%23ff5a1f'/%3E%3Cpath d='M47 28H82L72 40H59V71L47 80V28Z' fill='%23f4f4f5'/%3E%3C/svg%3E">
-  <title>Portfolio Admin | iDea Thit Digital Solution</title>
-  <link rel="stylesheet" href="/admin.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>iDea Thit — Portfolio Dashboard</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+Myanmar:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0c0a09;
+      --card: #181412;
+      --border: #29221e;
+      --text: #f5f5f4;
+      --muted: #a8a29e;
+      --accent: #f97316;
+      --accent-hover: #ea580c;
+      --ok-bg: rgba(34, 197, 94, 0.14);
+      --ok-text: #4ade80;
+      --err-bg: rgba(239, 68, 68, 0.14);
+      --err-text: #f87171;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font-family: 'Inter', 'Noto Sans Myanmar', sans-serif; line-height: 1.7; }
+    .container { max-width: 1120px; margin: 0 auto; padding: 24px 20px 64px; }
+    .topbar { display: flex; justify-content: space-between; align-items: center; margin-bottom: 36px; gap: 12px; flex-wrap: wrap; }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-badge { width: 38px; height: 38px; border-radius: 10px; background: var(--accent); color: #fff; font-weight: 700; display: grid; place-items: center; font-size: 15px; }
+    .brand-title { font-weight: 700; font-size: 16px; line-height: 1.3; }
+    .brand-sub { font-size: 12px; color: var(--muted); line-height: 1.4; }
+    .user-bar { font-size: 13px; color: var(--muted); display: flex; gap: 12px; align-items: center; }
+    .user-bar a { color: var(--text); text-decoration: none; font-weight: 500; }
+    .eyebrow { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--accent); font-weight: 700; margin-bottom: 6px; }
+    .hero-row { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; flex-wrap: wrap; margin-bottom: 24px; }
+    h1 { margin: 0 0 6px; font-size: 32px; line-height: 1.25; }
+    .subtitle { margin: 0; color: var(--muted); font-size: 14px; }
+    .btn-primary { background: var(--accent); color: #fff; border: none; border-radius: 8px; padding: 10px 16px; font-weight: 600; font-size: 14px; cursor: pointer; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 14px; margin-bottom: 24px; }
+    .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 18px 20px; }
+    .stat-label { font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+    .stat-val { font-size: 28px; font-weight: 700; line-height: 1.2; }
+    .tabs-row { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; }
+    .tab-btn { background: var(--card); color: var(--muted); border: 1px solid var(--border); border-radius: 8px; padding: 8px 14px; font-size: 13px; font-weight: 600; cursor: pointer; }
+    .tab-btn.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+    .section-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 14px; }
+    .section-head h2 { margin: 0; font-size: 18px; }
+    .filter-controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+    input, select, button.action-btn { font-family: 'Inter', 'Noto Sans Myanmar', sans-serif; font-size: 13px; border-radius: 8px; border: 1px solid var(--border); background: var(--card); color: var(--text); padding: 8px 12px; }
+    .project-list { display: flex; flex-direction: column; gap: 12px; }
+    .project-row { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; }
+    .project-title-line { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 4px; }
+    .project-title { font-weight: 700; font-size: 16px; }
+    .badge-pub { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px; background: var(--ok-bg); color: var(--ok-text); text-transform: uppercase; }
+    .badge-other { font-size: 11px; font-weight: 700; padding: 2px 8px; border-radius: 6px; background: rgba(168, 162, 158, 0.15); color: var(--muted); text-transform: uppercase; }
+    .project-meta { font-size: 13px; color: var(--muted); }
+    .row-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .row-actions button { cursor: pointer; font-weight: 500; }
+    .notice { margin-bottom: 16px; padding: 10px 14px; border-radius: 8px; font-size: 13px; display: none; }
+    .notice.ok { display: block; background: var(--ok-bg); color: var(--ok-text); }
+    .notice.err { display: block; background: var(--err-bg); color: var(--err-text); }
+  </style>
 </head>
 <body>
-  <header class="topbar"><div class="brand"><span class="mark">iT</span><div><b>iDea Thit</b><small>Digital Solution · Admin</small></div></div><div class="user"><span id="userEmail">Checking access…</span><a href="#" id="logoutBtn">Sign out</a></div></header>
-  <main class="wrap">
-    <section class="welcome"><div><p class="eyebrow">FRESH IDEAS. SMART SYSTEMS.</p><h1>Portfolio Dashboard</h1><p>Manage projects without changing your live website until you publish.</p></div><button id="newProject" class="primary">＋ New Project</button></section>
-    <section class="stats" id="stats"><article><small>All Projects</small><strong id="allCount">—</strong></article><article><small>Published</small><strong id="publishedCount">—</strong></article><article><small>Drafts</small><strong id="draftCount">—</strong></article><article><small>Media Assets</small><strong id="mediaCount">—</strong></article></section>
-    <nav class="tabs"><button class="tab active" data-status="all">All Projects</button><button class="tab" data-status="published">Published</button><button class="tab" data-status="draft">Drafts</button><button class="tab" data-status="archived">Archived</button><button class="tab" data-status="media">Media Library</button></nav>
-    <div id="notice" role="status"></div>
-    <section id="projectPanel"><div class="panel-head"><h2>Projects</h2><input id="search" placeholder="Search projects…" type="search"></div><div id="projectList" class="project-list"><p class="muted">Loading…</p></div></section>
-    <section id="mediaPanel" hidden><div class="panel-head"><div><h2>Media Library</h2><p class="muted">Upload image files up to 10 MB. Draft media is private.</p></div><label class="primary upload-btn">＋ Upload Images<input id="uploadInput" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" multiple></label></div><div id="mediaList" class="media-grid"></div></section>
-  </main>
-  <dialog id="projectDialog"><form id="projectForm" method="dialog">
-    <div class="dialog-head"><div><p class="eyebrow">PROJECT EDITOR</p><h2 id="dialogTitle">New Project</h2></div><button type="button" class="icon-btn" id="closeDialog">×</button></div>
-    <input type="hidden" id="projectId">
-    <label>Project title<input id="title" required maxlength="120" placeholder="e.g. Beauty Brand Campaign"></label>
-    <label>URL slug<input id="slug" maxlength="80" placeholder="beauty-brand-campaign"></label>
-    <label>Live demo URL (optional)<input id="demoUrl" type="url" maxlength="300" placeholder="https://example.com"></label>
-    <label>Short summary<textarea id="summary" rows="2" maxlength="500"></textarea></label>
-    <label>Description<textarea id="description" rows="4"></textarea></label>
-    <div class="two"><label>Project type<select id="projectType"><option value="ads-design">Ads Design</option><option value="business-system">Business Websites & Systems</option><option value="ecommerce">E-commerce Websites</option></select></label><label>Category <button type="button" id="addCategoryBtn" class="small-btn" style="margin-left:8px;padding:3px 8px;font-size:11px">+ New</button><select id="category"><option value="">No category</option></select></label></div>
-    <label>Images <input id="projectImages" type="file" accept="image/png,image/jpeg,image/webp,image/gif,image/avif" multiple></label>
-    <div id="selectedMedia" class="selected-media"></div>
-    <div class="two"><label>Sort order<input id="sortOrder" type="number" value="0"></label><label class="check"><input id="featured" type="checkbox"> Featured project</label></div>
-    <div class="dialog-actions"><button type="button" class="secondary" id="cancelDialog">Cancel</button><button type="submit" class="primary">Save Draft</button></div>
-  </form></dialog>
-  <dialog id="loginDialog">
-    <form id="loginForm" method="dialog">
-      <div class="dialog-head"><div><p class="eyebrow">IDEA THIT ADMIN</p><h2>Sign In</h2></div></div>
-      <label>Admin Password<input id="loginPassword" type="password" required placeholder="Enter your admin password"></label>
-      <p id="loginError" class="muted" style="color:var(--red);margin:6px 0 0" hidden></p>
-      <div class="dialog-actions"><button type="submit" class="primary">Sign In</button></div>
-    </form>
-  </dialog>
-  <script src="/admin.js"></script>
-</body></html>
+  <div class="container">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-badge">iT</div>
+        <div>
+          <div class="brand-title">iDea Thit</div>
+          <div class="brand-sub">Digital Solution · Admin</div>
+        </div>
+      </div>
+      <div class="user-bar">
+        <span id="adminEmail"></span>
+        <a href="/api/logout">Sign out</a>
+      </div>
+    </header>
+    <div class="eyebrow">FRESH IDEAS. SMART SYSTEMS.</div>
+    <div class="hero-row">
+      <div>
+        <h1>Portfolio Dashboard</h1>
+        <p class="subtitle">Manage projects without changing your live website until you publish.</p>
+      </div>
+      <button class="btn-primary" id="newProjectBtn" type="button">+ New Project</button>
+    </div>
+    <section class="stats">
+      <div class="stat-card"><div class="stat-label">All Projects</div><div class="stat-val" id="statAll">0</div></div>
+      <div class="stat-card"><div class="stat-label">Published</div><div class="stat-val" id="statPublished">0</div></div>
+      <div class="stat-card"><div class="stat-label">Drafts</div><div class="stat-val" id="statDrafts">0</div></div>
+      <div class="stat-card"><div class="stat-label">Media Assets</div><div class="stat-val" id="statMedia">0</div></div>
+    </section>
+    <div class="tabs-row" id="statusTabs">
+      <button class="tab-btn active" data-status="all" type="button">All Projects</button>
+      <button class="tab-btn" data-status="published" type="button">Published</button>
+      <button class="tab-btn" data-status="draft" type="button">Drafts</button>
+      <button class="tab-btn" data-status="archived" type="button">Archived</button>
+      <button class="tab-btn" data-status="media" type="button">Media Library</button>
+    </div>
+    <div id="noticeBox" class="notice"></div>
+    <div class="section-head">
+      <h2 id="sectionTitle">Projects</h2>
+      <div class="filter-controls">
+        <select id="categoryFilter" aria-label="Filter by category">
+          <option value="all">All Categories</option>
+          <option value="uncategorized">Uncategorized</option>
+        </select>
+        <input id="searchInput" type="search" placeholder="Search projects..." />
+      </div>
+    </div>
+    <div id="listContainer" class="project-list"></div>
+  </div>
+  <script>
+    var currentStatus = "all";
+    var noticeBox = document.getElementById("noticeBox");
+    var categoryFilter = document.getElementById("categoryFilter");
+    var searchInput = document.getElementById("searchInput");
+    var listContainer = document.getElementById("listContainer");
+
+    function showNotice(msg, isErr) {
+      noticeBox.textContent = msg;
+      noticeBox.className = "notice " + (isErr ? "err" : "ok");
+    }
+
+    async function loadMeAndStats() {
+      var meRes = await fetch("/api/me");
+      if (meRes.ok) {
+        var me = await meRes.json();
+        document.getElementById("adminEmail").textContent = me.email || "";
+      }
+      var results = await Promise.all([
+        fetch("/api/projects?status=all"),
+        fetch("/api/projects?status=published"),
+        fetch("/api/projects?status=draft"),
+        fetch("/api/media")
+      ]);
+      if (results[0].ok) document.getElementById("statAll").textContent = (((await results[0].json()).projects) || []).length;
+      if (results[1].ok) document.getElementById("statPublished").textContent = (((await results[1].json()).projects) || []).length;
+      if (results[2].ok) document.getElementById("statDrafts").textContent = (((await results[2].json()).projects) || []).length;
+      if (results[3].ok) document.getElementById("statMedia").textContent = (((await results[3].json()).media) || []).length;
+    }
+
+    async function loadCategories() {
+      var res = await fetch("/api/categories");
+      if (!res.ok) return;
+      var data = await res.json();
+      var cats = data.categories || [];
+      for (var i = 0; i < cats.length; i++) {
+        var opt = document.createElement("option");
+        opt.value = cats[i].id;
+        opt.textContent = cats[i].name;
+        categoryFilter.appendChild(opt);
+      }
+    }
+
+    async function loadCurrentView() {
+      if (currentStatus === "media") {
+        document.getElementById("sectionTitle").textContent = "Media Library";
+        var mRes = await fetch("/api/media");
+        if (!mRes.ok) return;
+        var mData = await mRes.json();
+        var q = searchInput.value.trim().toLowerCase();
+        var items = (mData.media || []).filter(function (m) {
+          return !q || (m.original_name || "").toLowerCase().indexOf(q) !== -1;
+        });
+        if (!items.length) {
+          listContainer.innerHTML = '<div class="project-meta">No media found.</div>';
+          return;
+        }
+        listContainer.innerHTML = items.map(function (m) {
+          return '<div class="project-row">' +
+            '<div style="display:flex;align-items:center;gap:14px;">' +
+            '<img src="/media/' + m.id + '" alt="' + (m.original_name || "") + '" style="width:72px;height:54px;object-fit:cover;border-radius:8px;border:1px solid var(--border);" />' +
+            '<div>' +
+            '<div class="project-title" style="font-size:14px;">' + (m.original_name || "") + '</div>' +
+            '<div class="project-meta">' + Math.round((m.size_bytes || 0) / 1024) + ' KB · Used in ' + (m.used_count || 0) + ' project(s)</div>' +
+            '</div>' +
+            '</div>' +
+            '<div class="row-actions">' +
+            '<button class="action-btn" type="button" onclick="deleteMedia(\'' + m.id + '\')">Delete</button>' +
+            '</div>' +
+            '</div>';
+        }).join("");
+        return;
+      }
+
+      document.getElementById("sectionTitle").textContent = "Projects";
+      var params = new URLSearchParams({
+        status: currentStatus,
+        category_id: categoryFilter.value,
+        q: searchInput.value.trim()
+      });
+      var pRes = await fetch("/api/projects?" + params.toString());
+      if (!pRes.ok) return;
+      var pData = await pRes.json();
+      var projects = pData.projects || [];
+      if (!projects.length) {
+        listContainer.innerHTML = '<div class="project-meta">No matching projects found.</div>';
+        return;
+      }
+      listContainer.innerHTML = projects.map(function (p) {
+        var badgeClass = p.status === "published" ? "badge-pub" : "badge-other";
+        var catLabel = p.category_name || "Uncategorized";
+        return '<div class="project-row">' +
+          '<div>' +
+          '<div class="project-title-line">' +
+          '<span class="project-title">' + p.title + '</span>' +
+          '<span class="' + badgeClass + '">' + p.status + '</span>' +
+          '</div>' +
+          '<div class="project-meta">' + p.project_type + ' · ' + catLabel + ' · /' + p.slug + ' · ' + (p.media_count || 0) + ' media</div>' +
+          '</div>' +
+          '<div class="row-actions">' +
+          '<button class="action-btn" type="button" onclick="republishProject(\'' + p.id + '\')">Republish</button>' +
+          '<button class="action-btn" type="button" onclick="archiveProject(\'' + p.id + '\')">Archive</button>' +
+          '</div>' +
+          '</div>';
+      }).join("");
+    }
+
+    async function republishProject(id) {
+      var res = await fetch("/api/projects/" + id + "/publish", { method: "POST" });
+      var data = await res.json();
+      if (!res.ok) return showNotice(data.error || "Publish failed.", true);
+      showNotice("Published version " + data.version_number + ".");
+      await Promise.all([loadMeAndStats(), loadCurrentView()]);
+    }
+
+    async function archiveProject(id) {
+      var res = await fetch("/api/projects/" + id, { method: "DELETE" });
+      var data = await res.json();
+      if (!res.ok) return showNotice(data.error || "Archive failed.", true);
+      showNotice("Project archived.");
+      await Promise.all([loadMeAndStats(), loadCurrentView()]);
+    }
+
+    async function deleteMedia(id) {
+      var res = await fetch("/api/media/" + id, { method: "DELETE" });
+      var data = await res.json();
+      if (!res.ok) return showNotice(data.error || "Cannot delete media.", true);
+      showNotice("Media deleted.");
+      await Promise.all([loadMeAndStats(), loadCurrentView()]);
+    }
+
+    var tabButtons = document.querySelectorAll("#statusTabs .tab-btn");
+    for (var i = 0; i < tabButtons.length; i++) {
+      tabButtons[i].addEventListener("click", function () {
+        for (var j = 0; j < tabButtons.length; j++) tabButtons[j].classList.remove("active");
+        this.classList.add("active");
+        currentStatus = this.getAttribute("data-status");
+        loadCurrentView();
+      });
+    }
+
+    categoryFilter.addEventListener("change", loadCurrentView);
+    searchInput.addEventListener("input", loadCurrentView);
+
+    (async function () {
+      await loadCategories();
+      await Promise.all([loadMeAndStats(), loadCurrentView()]);
+    })();
+  <\/script>
+</body>
+</html>`;
+
+function json(data, status = 200) {
+  return new Response(JSON.stringify(data), { status, headers: JSON_HEADERS });
+}
+__name(json, "json");
+
+async function readJson(request) {
+  try {
+    return await request.json();
+  } catch {
+    throw Object.assign(new Error("Invalid JSON body."), { status: 400 });
+  }
+}
+__name(readJson, "readJson");
+
+function bytesToBase64(bytes) {
+  let bin = "";
+  const chunk = 32768;
+  for (let i = 0; i < bytes.length; i += chunk) {
+    bin += String.fromCharCode(...bytes.subarray(i, i + chunk));
+  }
+  return btoa(bin);
+}
+__name(bytesToBase64, "bytesToBase64");
+
+function base64ToBytes(b64) {
+  const bin = atob(b64);
+  const bytes = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+  return bytes;
+}
+__name(base64ToBytes, "base64ToBytes");
+
+function uuid() {
+  return crypto.randomUUID();
+}
+__name(uuid, "uuid");
+
+function slugify(s) {
+  return String(s || "").toLowerCase().trim().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 80) || ("project-" + Date.now());
+}
+__name(slugify, "slugify");
+
+async function hmacHex(secret, data) {
+  const key = await crypto.subtle.importKey(
+    "raw",
+    new TextEncoder().encode(secret),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"]
+  );
+  const sig = await crypto.subtle.sign("HMAC", key, new TextEncoder().encode(data));
+  return Array.from(new Uint8Array(sig), (b) => b.toString(16).padStart(2, "0")).join("");
+}
+__name(hmacHex, "hmacHex");
+
+function safeEqual(a, b) {
+  if (a.length !== b.length) return false;
+  let diff = 0;
+  for (let i = 0; i < a.length; i++) diff |= a.charCodeAt(i) ^ b.charCodeAt(i);
+  return diff === 0;
+}
+__name(safeEqual, "safeEqual");
+
+function parseCookies(header) {
+  const out = {};
+  for (const part of String(header || "").split(";")) {
+    const idx = part.indexOf("=");
+    if (idx > -1) out[part.slice(0, idx).trim()] = decodeURIComponent(part.slice(idx + 1).trim());
+  }
+  return out;
+}
+__name(parseCookies, "parseCookies");
+
+async function verifyAccess(request, env) {
+  const secret = env.ADMIN_PASSWORD;
+  if (!secret) return null;
+  const cookies = parseCookies(request.headers.get("cookie"));
+  const token = cookies.it_session;
+  if (!token) return null;
+  const parts = token.split(".");
+  if (parts.length !== 2) return null;
+  const [expStr, sig] = parts;
+  const exp = Number(expStr);
+  if (!exp || exp < Date.now()) return null;
+  const expected = await hmacHex(secret, "session:" + expStr);
+  if (!safeEqual(sig, expected)) return null;
+  return { email: String(env.ADMIN_EMAIL || "admin@ideathit.local") };
+}
+__name(verifyAccess, "verifyAccess");
+
+async function log(env, actor, action, entityType, entityId, details = {}) {
+  await env.DB.prepare(
+    "INSERT INTO activity_logs (id, actor_email, action, entity_type, entity_id, details_json) VALUES (?, ?, ?, ?, ?, ?)"
+  ).bind(uuid(), actor, action, entityType, entityId, JSON.stringify(details)).run();
+}
+__name(log, "log");
+
+function cleanProject(body) {
+  const title = String(body.title || "").trim();
+  if (!title) throw new Error("Project title is required.");
+  const type = ["ads-design", "business-system", "ecommerce"].includes(body.project_type) ? body.project_type : "ads-design";
+  const status = ["draft", "published", "archived"].includes(body.status) ? body.status : "draft";
+  return {
+    title,
+    slug: slugify(body.slug || title),
+    summary: String(body.summary || "").slice(0, 500),
+    description: String(body.description || "").slice(0, 1e4),
+    demo_url: String(body.demo_url || "").trim().slice(0, 300),
+    project_type: type,
+    category_id: body.category_id || null,
+    featured: body.featured ? 1 : 0,
+    sort_order: Number.isFinite(Number(body.sort_order)) ? Number(body.sort_order) : 0,
+    status
+  };
+}
+__name(cleanProject, "cleanProject");
+
+function normalizeMediaItems(body) {
+  if (Array.isArray(body.media_items)) {
+    return body.media_items
+      .filter((item) => item && item.media_id)
+      .map((item, idx) => ({
+        media_id: String(item.media_id),
+        sort_order: Number.isFinite(Number(item.sort_order)) ? Number(item.sort_order) : idx,
+        alt_text: String(item.alt_text || "").slice(0, 250)
+      }));
+  }
+  if (Array.isArray(body.media_ids)) {
+    return body.media_ids.map((id, idx) => ({
+      media_id: String(id),
+      sort_order: idx,
+      alt_text: ""
+    }));
+  }
+  return null;
+}
+__name(normalizeMediaItems, "normalizeMediaItems");
+
+async function adminRoute(request, env, user, url) {
+  const path = url.pathname;
+  const method = request.method;
+
+  if (path === "/api/me" && method === "GET") return json({ email: user.email });
+  if (path === "/api/health" && method === "GET") return json({ ok: true, service: "idea-thit-portfolio-admin" });
+
+  if (path === "/api/categories" && method === "GET") {
+    const { results } = await env.DB.prepare("SELECT * FROM categories ORDER BY sort_order, name").all();
+    return json({ categories: results || [] });
+  }
+
+  if (path === "/api/categories" && method === "POST") {
+    const b = await readJson(request);
+    const name = String(b.name || "").trim();
+    if (!name) return json({ error: "Category name is required." }, 400);
+    const id = uuid();
+    try {
+      await env.DB.prepare("INSERT INTO categories (id,name,slug,parent_id,sort_order) VALUES (?,?,?,?,?)")
+        .bind(id, name, slugify(b.slug || name), b.parent_id || null, Number(b.sort_order || 0)).run();
+      await log(env, user.email, "create", "category", id, { name });
+      return json({ id, name }, 201);
+    } catch {
+      return json({ error: "Could not create category. The slug may already exist." }, 409);
+    }
+  }
+
+  if (path === "/api/projects" && method === "GET") {
+    const status = url.searchParams.get("status") || "all";
+    const type = url.searchParams.get("type") || "all";
+    const categoryId = url.searchParams.get("category_id") || "all";
+    const q = url.searchParams.get("q") || "";
+
+    let sql = "SELECT p.*, c.name AS category_name, " +
+      "(SELECT COUNT(*) FROM project_media pm WHERE pm.project_id = p.id) AS media_count, " +
+      "(SELECT pm.media_id FROM project_media pm WHERE pm.project_id = p.id ORDER BY pm.sort_order ASC LIMIT 1) AS cover_media_id " +
+      "FROM projects p LEFT JOIN categories c ON c.id=p.category_id";
+    const clauses = [], params = [];
+
+    if (status !== "all") {
+      clauses.push("p.status=?");
+      params.push(status);
+    }
+    if (type !== "all") {
+      clauses.push("p.project_type=?");
+      params.push(type);
+    }
+    if (categoryId === "uncategorized") {
+      clauses.push("(p.category_id IS NULL OR p.category_id = '')");
+    } else if (categoryId !== "all") {
+      clauses.push("p.category_id=?");
+      params.push(categoryId);
+    }
+    if (q) {
+      clauses.push("(p.title LIKE ? OR p.slug LIKE ?)");
+      params.push("%" + q + "%", "%" + q + "%");
+    }
+
+    if (clauses.length) sql += " WHERE " + clauses.join(" AND ");
+    sql += " ORDER BY p.sort_order ASC, p.updated_at DESC";
+
+    const { results } = await env.DB.prepare(sql).bind(...params).all();
+    return json({ projects: results || [] });
+  }
+
+  if (path === "/api/projects" && method === "POST") {
+    const b = await readJson(request);
+    let p;
+    try {
+      p = cleanProject(b);
+    } catch (e) {
+      return json({ error: e.message }, 400);
+    }
+    const id = uuid();
+    const mediaItems = normalizeMediaItems(b) || [];
+    try {
+      await env.DB.prepare("INSERT INTO projects (id,title,slug,summary,description,demo_url,project_type,category_id,status,featured,sort_order) VALUES (?,?,?,?,?,?,?,?,?,?,?)")
+        .bind(id, p.title, p.slug, p.summary, p.description, p.demo_url, p.project_type, p.category_id, "draft", p.featured, p.sort_order).run();
+
+      for (let i = 0; i < mediaItems.length; i++) {
+        const m = mediaItems[i];
+        await env.DB.prepare("INSERT OR IGNORE INTO project_media (project_id,media_id,sort_order,alt_text) VALUES (?,?,?,?)")
+          .bind(id, m.media_id, m.sort_order, m.alt_text).run();
+      }
+      await log(env, user.email, "create", "project", id, { title: p.title, media_count: mediaItems.length });
+      return json({ id, status: "draft" }, 201);
+    } catch {
+      return json({ error: "Could not create project. Check that the slug is unique and category exists." }, 409);
+    }
+  }
+
+  const projectMatch = path.match(/^\/api\/projects\/([a-f0-9-]+)$/i);
+  if (projectMatch && method === "GET") {
+    const id = projectMatch[1];
+    const project = await env.DB.prepare("SELECT * FROM projects WHERE id=?").bind(id).first();
+    if (!project) return json({ error: "Project not found." }, 404);
+    const { results: media } = await env.DB.prepare("SELECT m.id,m.object_key,m.original_name,m.content_type,m.size_bytes,m.created_at, pm.sort_order, pm.alt_text FROM project_media pm JOIN media_assets m ON m.id=pm.media_id WHERE pm.project_id=? ORDER BY pm.sort_order ASC").bind(id).all();
+    const { results: versions } = await env.DB.prepare("SELECT id,version_number,created_at FROM project_versions WHERE project_id=? ORDER BY version_number DESC").bind(id).all();
+    return json({ project, media: media || [], versions: versions || [] });
+  }
+
+  if (projectMatch && method === "PUT") {
+    const id = projectMatch[1];
+    const b = await readJson(request);
+    let p;
+    try {
+      p = cleanProject(b);
+    } catch (e) {
+      return json({ error: e.message }, 400);
+    }
+    const mediaItems = normalizeMediaItems(b);
+    try {
+      const res = await env.DB.prepare("UPDATE projects SET title=?,slug=?,summary=?,description=?,demo_url=?,project_type=?,category_id=?, featured=?,sort_order=?,updated_at=datetime('now') WHERE id=?")
+        .bind(p.title, p.slug, p.summary, p.description, p.demo_url, p.project_type, p.category_id, p.featured, p.sort_order, id).run();
+      if (!res?.meta?.changes) return json({ error: "Project not found." }, 404);
+
+      if (mediaItems !== null) {
+        await env.DB.prepare("DELETE FROM project_media WHERE project_id=?").bind(id).run();
+        for (let i = 0; i < mediaItems.length; i++) {
+          const m = mediaItems[i];
+          await env.DB.prepare("INSERT INTO project_media (project_id,media_id,sort_order,alt_text) VALUES (?,?,?,?)")
+            .bind(id, m.media_id, m.sort_order, m.alt_text).run();
+        }
+      }
+      await log(env, user.email, "update", "project", id, { title: p.title });
+      return json({ ok: true });
+    } catch {
+      return json({ error: "Could not update project. Check slug/category and selected media." }, 409);
+    }
+  }
+
+  const projectMediaMatch = path.match(/^\/api\/projects\/([a-f0-9-]+)\/media$/i);
+  if (projectMediaMatch && method === "PATCH") {
+    const id = projectMediaMatch[1];
+    const project = await env.DB.prepare("SELECT id, title FROM projects WHERE id=?").bind(id).first();
+    if (!project) return json({ error: "Project not found." }, 404);
+    const b = await readJson(request);
+    const mediaItems = normalizeMediaItems(b) || [];
+    await env.DB.batch([
+      env.DB.prepare("DELETE FROM project_media WHERE project_id=?").bind(id),
+      ...mediaItems.map((m) =>
+        env.DB.prepare("INSERT INTO project_media (project_id,media_id,sort_order,alt_text) VALUES (?,?,?,?)")
+          .bind(id, m.media_id, m.sort_order, m.alt_text)
+      ),
+      env.DB.prepare("UPDATE projects SET updated_at=datetime('now') WHERE id=?").bind(id)
+    ]);
+    await log(env, user.email, "update-media", "project", id, { count: mediaItems.length });
+    return json({ ok: true, count: mediaItems.length });
+  }
+
+  if (projectMatch && method === "DELETE") {
+    const id = projectMatch[1];
+    const mode = url.searchParams.get("permanent");
+    if (mode !== "true") {
+      await env.DB.prepare("UPDATE projects SET status='archived',updated_at=datetime('now') WHERE id=?").bind(id).run();
+      await log(env, user.email, "archive", "project", id);
+      return json({ ok: true, status: "archived" });
+    }
+    await env.DB.batch([
+      env.DB.prepare("DELETE FROM project_version_media WHERE version_id IN (SELECT id FROM project_versions WHERE project_id=?)").bind(id),
+      env.DB.prepare("DELETE FROM project_versions WHERE project_id=?").bind(id),
+      env.DB.prepare("DELETE FROM project_media WHERE project_id=?").bind(id),
+      env.DB.prepare("DELETE FROM projects WHERE id=?").bind(id)
+    ]);
+    await log(env, user.email, "permanent-delete", "project", id);
+    return json({ ok: true });
+  }
+
+  const publishMatch = path.match(/^\/api\/projects\/([a-f0-9-]+)\/publish$/i);
+  if (publishMatch && method === "POST") {
+    const id = publishMatch[1];
+    const project = await env.DB.prepare("SELECT * FROM projects WHERE id=?").bind(id).first();
+    if (!project) return json({ error: "Project not found." }, 404);
+    const { results: media } = await env.DB.prepare("SELECT m.id,m.object_key,m.original_name,m.content_type,pm.sort_order,pm.alt_text FROM project_media pm JOIN media_assets m ON m.id=pm.media_id WHERE pm.project_id=? ORDER BY pm.sort_order ASC").bind(id).all();
+    const last = await env.DB.prepare("SELECT MAX(version_number) AS n FROM project_versions WHERE project_id=?").bind(id).first();
+    const versionId = uuid(), versionNumber = Number(last?.n || 0) + 1;
+    const snapshot = {
+      id,
+      title: project.title,
+      slug: project.slug,
+      summary: project.summary,
+      description: project.description,
+      demo_url: project.demo_url || "",
+      project_type: project.project_type,
+      category_id: project.category_id,
+      featured: !!project.featured,
+      media: (media || []).map((m) => ({
+        id: m.id,
+        object_key: m.object_key,
+        original_name: m.original_name,
+        content_type: m.content_type,
+        sort_order: m.sort_order,
+        alt_text: m.alt_text
+      }))
+    };
+    await env.DB.batch([
+      env.DB.prepare("INSERT INTO project_versions (id,project_id,version_number,snapshot_json) VALUES (?,?,?,?)")
+        .bind(versionId, id, versionNumber, JSON.stringify(snapshot)),
+      ...(media || []).map((m) =>
+        env.DB.prepare("INSERT INTO project_version_media (version_id,media_id,sort_order,alt_text) VALUES (?,?,?,?)")
+          .bind(versionId, m.id, m.sort_order, m.alt_text || "")
+      ),
+      env.DB.prepare("UPDATE projects SET status='published',published_version_id=?,updated_at=datetime('now') WHERE id=?")
+        .bind(versionId, id)
+    ]);
+    await log(env, user.email, "publish", "project", id, { version: versionNumber });
+    return json({ ok: true, version_id: versionId, version_number: versionNumber });
+  }
+
+  const unarchiveMatch = path.match(/^\/api\/projects\/([a-f0-9-]+)\/restore$/i);
+  if (unarchiveMatch && method === "POST") {
+    const id = unarchiveMatch[1];
+    const res = await env.DB.prepare("UPDATE projects SET status='draft',updated_at=datetime('now') WHERE id=?").bind(id).run();
+    if (!res?.meta?.changes) return json({ error: "Project not found." }, 404);
+    await log(env, user.email, "restore-to-draft", "project", id);
+    return json({ ok: true, status: "draft" });
+  }
+
+  const restoreMatch = path.match(/^\/api\/projects\/([a-f0-9-]+)\/restore\/([a-f0-9-]+)$/i);
+  if (restoreMatch && method === "POST") {
+    const [_, projectId, versionId] = restoreMatch;
+    const old = await env.DB.prepare("SELECT * FROM project_versions WHERE id=? AND project_id=?").bind(versionId, projectId).first();
+    if (!old) return json({ error: "Version not found." }, 404);
+    const snap = JSON.parse(old.snapshot_json);
+    const { results: vm } = await env.DB.prepare("SELECT media_id,sort_order,alt_text FROM project_version_media WHERE version_id=?").bind(versionId).all();
+    await env.DB.batch([
+      env.DB.prepare("UPDATE projects SET title=?,slug=?,summary=?,description=?,demo_url=?,project_type=?,category_id=?, featured=?,status='draft',updated_at=datetime('now') WHERE id=?")
+        .bind(snap.title, snap.slug, snap.summary, snap.description, snap.demo_url || "", snap.project_type, snap.category_id, snap.featured ? 1 : 0, projectId),
+      env.DB.prepare("DELETE FROM project_media WHERE project_id=?").bind(projectId),
+      ...(vm || []).map((m) =>
+        env.DB.prepare("INSERT INTO project_media (project_id,media_id,sort_order,alt_text) VALUES (?,?,?,?)")
+          .bind(projectId, m.media_id, m.sort_order, m.alt_text || "")
+      )
+    ]);
+    await log(env, user.email, "restore-to-draft", "project", projectId, { source_version: old.version_number });
+    return json({ ok: true, status: "draft" });
+  }
+
+  if (path === "/api/media" && method === "GET") {
+    const { results } = await env.DB.prepare("SELECT m.id,m.object_key,m.original_name,m.content_type,m.size_bytes,m.created_at, (SELECT COUNT(*) FROM project_media pm WHERE pm.media_id = m.id) AS used_count FROM media_assets m ORDER BY m.created_at DESC LIMIT 300").all();
+    return json({ media: results || [] });
+  }
+
+  if (path === "/api/media" && method === "POST") {
+    const form = await request.formData();
+    const file = form.get("file");
+    if (!(file instanceof File)) return json({ error: "Choose an image file." }, 400);
+    if (!ALLOWED_TYPES.has(file.type)) return json({ error: "Only JPG, PNG, WebP, GIF and AVIF images are allowed." }, 415);
+    if (file.size <= 0 || file.size > MAX_UPLOAD) return json({ error: "Image must be under 3.5 MB for D1 storage." }, 413);
+    const id = uuid(), key = "d1/" + id + "." + MIME_EXT[file.type];
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    const b64 = bytesToBase64(bytes);
+    await env.DB.prepare("INSERT INTO media_assets (id,object_key,original_name,content_type,size_bytes,data_base64) VALUES (?,?,?,?,?,?)")
+      .bind(id, key, file.name, file.type, file.size, b64).run();
+    await log(env, user.email, "upload", "media", id, { name: file.name, size: file.size });
+    return json({ id, object_key: key, original_name: file.name, content_type: file.type, size_bytes: file.size, used_count: 0 }, 201);
+  }
+
+  const mediaDeleteMatch = path.match(/^\/api\/media\/([a-f0-9-]+)$/i);
+  if (mediaDeleteMatch && method === "DELETE") {
+    const mediaId = mediaDeleteMatch[1];
+    const asset = await env.DB.prepare("SELECT id, original_name FROM media_assets WHERE id=?").bind(mediaId).first();
+    if (!asset) return json({ error: "Media not found." }, 404);
+    const { results: usage } = await env.DB.prepare("SELECT p.id, p.title FROM project_media pm JOIN projects p ON p.id = pm.project_id WHERE pm.media_id=?").bind(mediaId).all();
+    if (usage && usage.length > 0) {
+      return json({
+        error: "This image is currently assigned to one or more projects. Remove it from those projects first.",
+        used_by: usage
+      }, 409);
+    }
+    await env.DB.prepare("DELETE FROM media_assets WHERE id=?").bind(mediaId).run();
+    await log(env, user.email, "delete", "media", mediaId, { name: asset.original_name });
+    return json({ ok: true, id: mediaId });
+  }
+
+  const mediaMatch = path.match(/^\/media\/([a-f0-9-]+)$/i);
+  if (mediaMatch && method === "GET") {
+    const item = await env.DB.prepare("SELECT content_type,data_base64 FROM media_assets WHERE id=?").bind(mediaMatch[1]).first();
+    if (!item || !item.data_base64) return new Response("Not found", { status: 404 });
+    return new Response(base64ToBytes(item.data_base64), {
+      headers: {
+        "content-type": item.content_type,
+        "cache-control": "private, max-age=3600",
+        "x-content-type-options": "nosniff"
+      }
+    });
+  }
+
+  if (path === "/api/activity" && method === "GET") {
+    const { results } = await env.DB.prepare("SELECT * FROM activity_logs ORDER BY created_at DESC LIMIT 100").all();
+    return json({ logs: results || [] });
+  }
+
+  return json({ error: "Not found." }, 404);
+}
+__name(adminRoute, "adminRoute");
+
+var index_default = {
+  async fetch(request, env) {
+    const url = new URL(request.url);
+    if (url.pathname === "/api/login" && request.method === "POST") {
+      if (!env.ADMIN_PASSWORD) return json({ error: "ADMIN_PASSWORD is not configured in Worker Variables." }, 500);
+      const b = await readJson(request).catch(() => ({}));
+      const pwd = String(b.password || "");
+      if (!safeEqual(pwd, String(env.ADMIN_PASSWORD))) return json({ error: "Incorrect admin password." }, 401);
+      const exp = Date.now() + 7 * 24 * 60 * 60 * 1e3;
+      const sig = await hmacHex(env.ADMIN_PASSWORD, "session:" + exp);
+      return new Response(JSON.stringify({ ok: true, email: env.ADMIN_EMAIL || "admin" }), {
+        status: 200,
+        headers: {
+          ...JSON_HEADERS,
+          "set-cookie": "it_session=" + exp + "." + sig + "; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=" + (7 * 24 * 3600)
+        }
+      });
+    }
+    if (url.pathname === "/api/logout") {
+      return new Response(JSON.stringify({ ok: true }), {
+        status: 200,
+        headers: { ...JSON_HEADERS, "set-cookie": "it_session=; Path=/; HttpOnly; Secure; SameSite=Strict; Max-Age=0" }
+      });
+    }
+    if (url.pathname.startsWith("/api/") || url.pathname.startsWith("/media/")) {
+      const user = await verifyAccess(request, env);
+      if (!user) return json({ error: "Please sign in with your admin password." }, 401);
+      try {
+        return await adminRoute(request, env, user, url);
+      } catch (e) {
+        return json({ error: e?.status === 400 ? e.message : "Server error.", detail: e?.message || "Unknown error" }, e?.status || 500);
+      }
+    }
+    if (request.method === "GET" && (url.pathname === "/" || url.pathname === "/index.html" || url.pathname === "/admin")) {
+      return new Response(DASHBOARD_HTML, { headers: HTML_HEADERS });
+    }
+    if (env.ASSETS && typeof env.ASSETS.fetch === "function") {
+      return env.ASSETS.fetch(request);
+    }
+    return new Response("Not found.", { status: 404 });
+  }
+};
+export {
+  index_default as default
+};
