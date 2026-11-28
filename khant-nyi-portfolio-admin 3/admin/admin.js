@@ -91,7 +91,7 @@ async function loadStats() {
 
 async function loadProjects() {
   $("projectList").innerHTML = '<p class="muted">Loading…</p>';
-  const q = $("search").value.trim();
+  const q = $("search").value.trim().toLowerCase();
   const catId = $("categoryFilter") ? $("categoryFilter").value : "all";
   const params = new URLSearchParams({
     status: currentStatus,
@@ -99,11 +99,33 @@ async function loadProjects() {
     q
   });
   const d = await api(`/api/projects?${params.toString()}`);
-  if (!d.projects.length) {
+  let projects = d.projects || [];
+
+  // Client-side category filter fallback (in case backend worker doesn't filter category_id)
+  if (catId === "uncategorized") {
+    projects = projects.filter(p => !p.category_id && !p.category_name);
+  } else if (catId && catId !== "all") {
+    const selectedCat = categories.find(c => String(c.id) === String(catId));
+    projects = projects.filter(p =>
+      String(p.category_id || "") === String(catId) ||
+      (selectedCat && String(p.category_name || "").toLowerCase() === String(selectedCat.name || "").toLowerCase())
+    );
+  }
+
+  if (q) {
+    projects = projects.filter(p =>
+      String(p.title || "").toLowerCase().includes(q) ||
+      String(p.slug || "").toLowerCase().includes(q) ||
+      String(p.category_name || "").toLowerCase().includes(q)
+    );
+  }
+
+  if (!projects.length) {
     $("projectList").innerHTML = '<div class="empty">No projects in this view yet.</div>';
     return;
   }
-  $("projectList").innerHTML = d.projects.map(p => `<article class="project-row">
+
+  $("projectList").innerHTML = projects.map(p => `<article class="project-row">
     <div><h3>${escapeHtml(p.title)} <span class="status ${escapeHtml(p.status)}">${escapeHtml(p.status)}</span></h3><p>${escapeHtml(p.project_type)} · ${escapeHtml(p.category_name || "No category")} · /${escapeHtml(p.slug)}</p></div>
     <div class="row-actions">
       <button class="small-btn" data-edit="${escapeHtml(p.id)}">Edit</button>
@@ -115,7 +137,15 @@ async function loadProjects() {
 
 async function loadMedia() {
   const d = await api("/api/media");
-  $("mediaList").innerHTML = (d.media || []).map(m => `<article class="media-card"><img loading="lazy" src="${resolveUrl(`/media/${encodeURIComponent(m.id)}`)}" alt=""><p>${escapeHtml(m.original_name)}<br>${(m.size_bytes / 1024).toFixed(0)} KB</p></article>`).join("") || '<div class="empty">No images uploaded yet.</div>';
+  $("mediaList").innerHTML = (d.media || []).map(m => `
+    <article class="media-card">
+      <img loading="lazy" src="${resolveUrl(`/media/${encodeURIComponent(m.id)}`)}" alt="">
+      <div class="media-meta">
+        <p>${escapeHtml(m.original_name)}<br>${(m.size_bytes / 1024).toFixed(0)} KB</p>
+        <button type="button" class="small-btn delete-media-btn" data-delete-media="${escapeHtml(m.id)}">Delete</button>
+      </div>
+    </article>
+  `).join("") || '<div class="empty">No images uploaded yet.</div>';
 }
 
 function openNew() {
@@ -149,7 +179,13 @@ async function openEdit(id) {
 }
 
 function renderSelected() {
-  $("selectedMedia").innerHTML = selectedMedia.map((id, idx) => `<span>${escapeHtml(id.slice(0, 8))} <button type="button" class="icon-btn" style="font-size:14px;line-height:1" data-remove-media="${idx}" aria-label="Remove image">×</button></span>`).join("");
+  $("selectedMedia").innerHTML = selectedMedia.map((id, idx) => `
+    <div class="selected-thumb">
+      <img src="${resolveUrl(`/media/${encodeURIComponent(id)}`)}" alt="">
+      <span>${escapeHtml(id.slice(0, 8))}</span>
+      <button type="button" class="icon-btn" style="font-size:15px;line-height:1" data-remove-media="${idx}" aria-label="Remove image">×</button>
+    </div>
+  `).join("");
 }
 
 $("selectedMedia").addEventListener("click", e => {
@@ -157,6 +193,22 @@ $("selectedMedia").addEventListener("click", e => {
   if (!btn) return;
   selectedMedia.splice(Number(btn.dataset.removeMedia), 1);
   renderSelected();
+});
+
+$("mediaList").addEventListener("click", async e => {
+  const btn = e.target.closest("[data-delete-media]");
+  if (!btn) return;
+  const mediaId = btn.dataset.deleteMedia;
+  if (!confirm("Delete this image permanently from media library?")) return;
+  try {
+    await api(`/api/media/${encodeURIComponent(mediaId)}`, { method: "DELETE" });
+    selectedMedia = selectedMedia.filter(id => id !== mediaId);
+    renderSelected();
+    notice("Image deleted.");
+    await Promise.all([loadMedia(), loadStats()]);
+  } catch (err) {
+    notice(err.message, true);
+  }
 });
 
 $("addCategoryBtn").addEventListener("click", async () => {
