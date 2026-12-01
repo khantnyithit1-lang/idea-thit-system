@@ -227,11 +227,11 @@
       animation:caretBlink .95s step-end infinite;
     }
 
-    /* Frameless Large Centered Sample Concept Design Showcase */
+    /* Frameless 3-Card Coverflow / Side Peek Sample Concept Design Showcase */
     .spotlight-showcase{
       position:relative;
       width:100%;
-      max-width:980px;
+      max-width:1120px;
       margin:6px auto 52px;
       padding:0;
       background:transparent;
@@ -240,7 +240,7 @@
     }
     .sp-top-label{
       text-align:center;
-      margin:0 0 16px;
+      margin:0 0 18px;
     }
     .sp-top-label span{
       display:inline-flex;
@@ -259,7 +259,7 @@
       background:transparent;
       border:0;
       overflow:visible;
-      perspective:1400px;
+      perspective:1500px;
       cursor:pointer;
       display:flex;
       align-items:center;
@@ -268,49 +268,80 @@
     .sp-slide{
       position:absolute;
       inset:0;
-      width:100%;
+      margin:0 auto;
+      width:min(580px,72vw);
       height:100%;
       display:flex;
       align-items:center;
       justify-content:center;
       opacity:0;
       visibility:hidden;
-      transform:translateY(18px) scale(.94) rotateY(-10deg);
-      filter:blur(8px);
+      transform:translate3d(0,14px,-140px) scale(.76);
+      filter:blur(4px);
       transition:
-        opacity .8s cubic-bezier(.22,1,.36,1),
-        transform .9s cubic-bezier(.22,1,.36,1),
-        filter .8s ease,
-        visibility 0s linear .8s;
+        opacity .75s cubic-bezier(.22,1,.36,1),
+        transform .85s cubic-bezier(.22,1,.36,1),
+        filter .75s ease,
+        visibility 0s linear .75s;
       pointer-events:none;
+      z-index:1;
     }
-    .sp-slide.exit{
-      opacity:0;
-      visibility:hidden;
-      transform:translateY(-14px) scale(.93) rotateY(10deg);
-      filter:blur(8px);
-    }
-    .sp-slide.active{
+    .sp-slide.is-center{
       opacity:1;
       visibility:visible;
-      transform:translateY(0) scale(1) rotateY(0deg);
+      transform:translate3d(0,0,0) scale(1) rotateY(0deg);
       filter:blur(0);
       transition:
-        opacity .8s cubic-bezier(.22,1,.36,1),
-        transform .9s cubic-bezier(.22,1,.36,1),
-        filter .8s ease,
+        opacity .75s cubic-bezier(.22,1,.36,1),
+        transform .85s cubic-bezier(.22,1,.36,1),
+        filter .75s ease,
+        visibility 0s;
+      pointer-events:auto;
+      z-index:4;
+    }
+    .sp-slide.is-left{
+      opacity:.42;
+      visibility:visible;
+      transform:translate3d(-66%,8px,-90px) scale(.74) rotateY(14deg);
+      filter:blur(1.5px);
+      transition:
+        opacity .75s cubic-bezier(.22,1,.36,1),
+        transform .85s cubic-bezier(.22,1,.36,1),
+        filter .75s ease,
         visibility 0s;
       pointer-events:auto;
       z-index:2;
     }
+    .sp-slide.is-left:hover{
+      opacity:.72;
+      transform:translate3d(-65%,4px,-60px) scale(.78) rotateY(10deg);
+      filter:blur(0);
+    }
+    .sp-slide.is-right{
+      opacity:.42;
+      visibility:visible;
+      transform:translate3d(66%,8px,-90px) scale(.74) rotateY(-14deg);
+      filter:blur(1.5px);
+      transition:
+        opacity .75s cubic-bezier(.22,1,.36,1),
+        transform .85s cubic-bezier(.22,1,.36,1),
+        filter .75s ease,
+        visibility 0s;
+      pointer-events:auto;
+      z-index:2;
+    }
+    .sp-slide.is-right:hover{
+      opacity:.72;
+      transform:translate3d(65%,4px,-60px) scale(.78) rotateY(-10deg);
+      filter:blur(0);
+    }
     @keyframes artworkFloatZoom{
       0%{transform:scale(1) translateY(0px)}
-      50%{transform:scale(1.032) translateY(-6px)}
+      50%{transform:scale(1.028) translateY(-5px)}
       100%{transform:scale(1) translateY(0px)}
     }
     .sp-artwork{
       position:relative;
-      z-index:2;
       max-width:100%;
       max-height:100%;
       width:auto;
@@ -321,40 +352,14 @@
       box-shadow:0 26px 65px rgba(0,0,0,.68);
       will-change:transform;
     }
-    .sp-slide.active .sp-artwork{
+    .sp-slide.is-center .sp-artwork{
       animation:artworkFloatZoom 6.5s ease-in-out infinite;
     }
-    .sp-nav-arrow{
-      position:absolute;
-      top:50%;
-      transform:translateY(-50%);
-      z-index:5;
-      width:44px;
-      height:44px;
-      border-radius:50%;
-      background:rgba(20,22,28,.75);
-      backdrop-filter:blur(10px);
-      border:1px solid rgba(255,255,255,.14);
-      color:var(--text);
-      font-size:18px;
-      font-weight:700;
-      display:grid;
-      place-items:center;
-      opacity:.82;
-      box-shadow:0 8px 24px rgba(0,0,0,.45);
-    }
-    .sp-nav-arrow:hover{
-      opacity:1;
-      background:var(--orange);
-      border-color:var(--orange);
-      color:#1b100b;
-      transform:translateY(-50%) scale(1.08);
-    }
-    .sp-nav-arrow.prev{left:8px}
-    .sp-nav-arrow.next{right:8px}
     @media(max-width:780px){
       .sp-stage{height:400px}
-      .sp-nav-arrow{width:36px;height:36px;font-size:15px}
+      .sp-slide{width:min(360px,84vw)}
+      .sp-slide.is-left{opacity:.24;transform:translate3d(-58%,8px,-90px) scale(.68) rotateY(12deg)}
+      .sp-slide.is-right{opacity:.24;transform:translate3d(58%,8px,-90px) scale(.68) rotateY(-12deg)}
     }
 
     /* Section Head & Highlights */
@@ -671,8 +676,6 @@
         </div>
 
         <div class="sp-stage" id="spStage" title="Click to preview full size">
-          <button type="button" class="sp-nav-arrow prev" id="spPrevBtn" aria-label="Previous design">←</button>
-          <button type="button" class="sp-nav-arrow next" id="spNextBtn" aria-label="Next design">→</button>
 
           <div id="spSlidesWrap" style="position:absolute;inset:0">
             <div class="sp-slide active">
@@ -1622,60 +1625,49 @@
 
     function goSpotlightSlide(nextIdx, immediate = false) {
       if (!spSlides.length) return;
-      const prevIdx = spIdx;
-      spIdx = (nextIdx + spSlides.length) % spSlides.length;
+      const len = spSlides.length;
+      spIdx = ((nextIdx % len) + len) % len;
+      const prevIdx = (spIdx - 1 + len) % len;
+      const nextSlideIdx = (spIdx + 1) % len;
 
       const slideEls = document.querySelectorAll("#spSlidesWrap .sp-slide");
       slideEls.forEach((el, i) => {
-        el.classList.remove("exit");
-        if (!immediate && i === prevIdx && prevIdx !== spIdx) {
-          el.classList.add("exit");
-          if (el.animate) {
-            el.animate([
-              { opacity: 1, transform: "translateY(0px) scale(1) rotateY(0deg)", filter: "blur(0px)" },
-              { opacity: 0, transform: "translateY(-14px) scale(0.93) rotateY(10deg)", filter: "blur(8px)" }
-            ], { duration: 720, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" });
-          }
-        }
-        el.classList.toggle("active", i === spIdx);
-        if (i === spIdx && el.animate) {
-          el.animate([
-            { opacity: 0, transform: "translateY(20px) scale(0.94) rotateY(-10deg)", filter: "blur(8px)" },
-            { opacity: 1, transform: "translateY(0px) scale(1) rotateY(0deg)", filter: "blur(0px)" }
-          ], { duration: 820, easing: "cubic-bezier(0.22, 1, 0.36, 1)", fill: "forwards" });
+        el.classList.remove("is-center", "is-left", "is-right", "active", "exit");
+        if (i === spIdx) {
+          el.classList.add("is-center", "active");
+        } else if (len > 1 && i === prevIdx) {
+          el.classList.add("is-left");
+        } else if (len > 2 && i === nextSlideIdx) {
+          el.classList.add("is-right");
         }
       });
     }
 
+    const spStageEl = document.getElementById("spStage");
     function startSpotlightTimer() {
       if (spTimer) clearInterval(spTimer);
-      if (spSlides.length <= 1) return;
-      spTimer = setInterval(() => {
-        const homePanel = document.getElementById("panel-home");
-        if (!homePanel || homePanel.hidden || spPaused) return;
-        goSpotlightSlide(spIdx + 1);
-      }, 3600);
+      if (spSlides.length > 1) {
+        spTimer = setInterval(() => {
+          if (!spPaused) goSpotlightSlide(spIdx + 1);
+        }, 4200);
+      }
     }
 
-    const spStageEl = document.getElementById("spStage");
-    spStageEl.addEventListener("mouseenter", () => { spPaused = true; });
-    spStageEl.addEventListener("mouseleave", () => { spPaused = false; });
-
-    document.getElementById("spPrevBtn").addEventListener("click", e => {
-      e.stopPropagation();
-      if (!spSlides.length) return;
-      goSpotlightSlide(spIdx - 1);
-      startSpotlightTimer();
+    document.getElementById("spSlidesWrap").addEventListener("click", e => {
+      const slide = e.target.closest(".sp-slide");
+      if (!slide || !spSlides.length) return;
+      const clickedIdx = Number(slide.dataset.spIdx);
+      if (Number.isNaN(clickedIdx)) return;
+      if (clickedIdx === spIdx) {
+        openLightbox(spSlides[spIdx].projIndex);
+      } else {
+        e.stopPropagation();
+        goSpotlightSlide(clickedIdx);
+        startSpotlightTimer();
+      }
     });
 
-    document.getElementById("spNextBtn").addEventListener("click", e => {
-      e.stopPropagation();
-      if (!spSlides.length) return;
-      goSpotlightSlide(spIdx + 1);
-      startSpotlightTimer();
-    });
-
-    spStageEl.addEventListener("click", () => {
+    if (spStageEl) spStageEl.addEventListener("click", () => {
       if (spSlides.length && spSlides[spIdx]) {
         openLightbox(spSlides[spIdx].projIndex);
       } else {
