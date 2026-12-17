@@ -129,7 +129,14 @@ function switchTab(name, updateHistory = true) {
 }
 
 document.querySelectorAll("[data-tab]").forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
-document.querySelectorAll("[data-go]").forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.go)));
+document.querySelectorAll("[data-go]").forEach(btn => btn.addEventListener("click", () => {
+  const targetSvc = btn.dataset.selectService;
+  switchTab(btn.dataset.go);
+  if (targetSvc) {
+    const sel = document.getElementById("inqService");
+    if (sel) sel.value = targetSvc;
+  }
+}));
 
 let activeType = "ads-design", activeCategory = "", lbProject = null, lbIdx = 0, lang = "en";
 function matchesActiveType(project) {
@@ -338,12 +345,96 @@ function updateLangBadges() {
   if (navLbl) navLbl.innerHTML = html;
 }
 
+
+// Services Page Redesign EN/MM copy overlay
+Object.assign(copy.en, {
+  srvTitle: "Services & Capabilities",
+  srvBadge1: "✦ Starting from $10 (~50,000 MMK)",
+  srvBadge2: "💬 Free Consultation",
+  srvBadge3: "🌐 Bilingual MM / EN",
+  s1T: "Social Media & Creative Design",
+  s1Tag: "Content, visuals, and Reels that stop the scroll.",
+  s1Link: "See Samples →",
+  s2T: "Website Development & SEO",
+  s2Tag: "Fast, responsive websites built to rank and convert.",
+  s2Link: "See Samples →",
+  s3T: "Business Systems & Web Apps",
+  s3Tag: "Connected apps, APIs, and databases for daily operations.",
+  s3Link: "See Demos →",
+  s4T: "AI Chat Bot & Automation",
+  s4Tag: "Instant replies and lead alerts across every channel.",
+  s4Link: "Try AI Demo →",
+  procTitle: "How We Work",
+  p1T: "Discover", p1P: "Free consultation & goals review.",
+  p2T: "Plan", p2P: "Scope, timeline & clear budget.",
+  p3T: "Design", p3P: "UI/UX layouts & visual concepts.",
+  p4T: "Develop", p4P: "Build, connect API & test cleanly.",
+  p5T: "Deliver", p5P: "Launch & ongoing support.",
+  planTitle: "Pricing & Packages",
+  pk1T: "Social Media & Design", pk1From: "From $10", pk1Mmk: "~50,000 MMK+",
+  pk1f1: "Social Media Marketing", pk1f2: "Monthly Content Calendar", pk1f3: "Reels Video & Ads Design", pk1f4: "Free Consultation",
+  pk2T: "Website & E-Commerce", pk2From: "Custom Quote", pk2Mmk: "Tailored to scope", pkPop: "MOST POPULAR",
+  pk2f1: "CMS & E-Commerce Website", pk2f2: "Front-End UI/UX & Web Design", pk2f3: "SEO & Mobile Responsive", pk2f4: "Free Consultation",
+  pk3T: "POS / CRM / LMS", pk3From: "Custom Quote", pk3Mmk: "Workflow-based",
+  pk3f1: "Custom Web App (POS / CRM / LMS)", pk3f2: "API Calling & Integration", pk3f3: "Database Setup & Dashboards", pk3f4: "Free Consultation",
+  pk4T: "AI Chat Bot", pk4From: "Custom Quote", pk4Mmk: "Setup + support",
+  pk4f1: "Facebook Messenger Bot", pk4f2: "Telegram & TikTok Bots", pk4f3: "24/7 Bilingual Auto-Reply", pk4f4: "Free Consultation",
+  qBtn1: "Request a Quote", qBtn2: "Request a Quote →", qBtn3: "Request a Quote", qBtn4: "Request a Quote",
+  quoteNoteTitle: "Not sure which package fits your budget?",
+  quoteNote: "Book a Free Consultation — tell us your idea and we'll plan the best solution starting from $10 (~50,000 MMK).",
+  quoteBarBtn: "Book Free Consultation →"
+});
+
+Object.assign(copy.mm, {
+  srvTitle: "ကျွန်ုပ်တို့၏ ဝန်ဆောင်မှုများ",
+  srvBadge1: "✦ $10 (၅၀,၀၀၀ ကျပ်ဝန်းကျင်) မှ စတင်",
+  srvBadge2: "💬 Free Consultation",
+  srvBadge3: "🌐 မြန်မာ / English ၂ ဘာသာ",
+  s1T: "Social Media & Creative Design",
+  s1Tag: "လူစိတ်ဝင်စားမယ့် Content, ဒီဇိုင်းနဲ့ Reels ဗီဒီယိုများ",
+  s1Link: "နမူနာကြည့်ရန် →",
+  s2T: "Website Development & SEO",
+  s2Tag: "မြန်ဆန်သပ်ရပ်ပြီး Google ရှာတွေ့လွယ်မယ့် Website များ",
+  s2Link: "နမူနာကြည့်ရန် →",
+  s3T: "Business Systems & Web Apps",
+  s3Tag: "လုပ်ငန်းလည်ပတ်မှုအတွက် API နဲ့ Database ချိတ်ထားတဲ့ စနစ်များ",
+  s3Link: "Demo ကြည့်ရန် →",
+  s4T: "AI Chat Bot & Automation",
+  s4Tag: "Facebook, Telegram, TikTok ၂၄ နာရီ အလိုအလျောက်ဖြေပေးခြင်း",
+  s4Link: "AI Demo စမ်းရန် →",
+  procTitle: "အလုပ်လုပ်ပုံ အဆင့်ဆင့်",
+  p1T: "Discover", p1P: "Free Consultation နဲ့ လိုအပ်ချက် ဆွေးနွေးခြင်း",
+  p2T: "Plan", p2P: "Scope၊ အချိန်နဲ့ Budget တိတိကျကျ ညှိနှိုင်းခြင်း",
+  p3T: "Design", p3P: "UI/UX နဲ့ Visual Concept ဖန်တီးခြင်း",
+  p4T: "Develop", p4P: "တည်ဆောက်ခြင်း၊ API/Database ချိတ်ခြင်းနှင့် စမ်းသပ်ခြင်း",
+  p5T: "Deliver", p5P: "အပြီးအစီး လွှဲပြောင်းပေးပြီး ဆက်လက်ပံ့ပိုးခြင်း",
+  planTitle: "ဈေးနှုန်းနှင့် Package များ",
+  pk1T: "Social Media & Design", pk1From: "From $10", pk1Mmk: "၅၀,၀၀၀ ကျပ်ဝန်းကျင်မှ စတင်",
+  pk1f1: "Social Media Marketing", pk1f2: "Monthly Content Calendar", pk1f3: "Reels Video & Ads Design", pk1f4: "Free Consultation",
+  pk2T: "Website & E-Commerce", pk2From: "Custom Quote", pk2Mmk: "လိုအပ်ချက်အလိုက် တွက်ချက်ပေးပါမည်", pkPop: "လူကြိုက်အများဆုံး",
+  pk2f1: "CMS & E-Commerce Website", pk2f2: "Front-End UI/UX & Web Design", pk2f3: "SEO & Mobile Responsive", pk2f4: "Free Consultation",
+  pk3T: "POS / CRM / LMS", pk3From: "Custom Quote", pk3Mmk: "လုပ်ငန်းသုံးစနစ်အလိုက်",
+  pk3f1: "Web App (POS / CRM / LMS)", pk3f2: "API Calling နှင့် ချိတ်ဆက်မှု", pk3f3: "Database Setup & Dashboards", pk3f4: "Free Consultation",
+  pk4T: "AI Chat Bot", pk4From: "Custom Quote", pk4Mmk: "Setup + Support",
+  pk4f1: "Facebook Messenger Bot", pk4f2: "Telegram & TikTok Bots", pk4f3: "24/7 မြန်မာ / English Auto-Reply", pk4f4: "Free Consultation",
+  qBtn1: "ဈေးနှုန်းမေးမြန်းရန်", qBtn2: "ဈေးနှုန်းမေးမြန်းရန် →", qBtn3: "ဈေးနှုန်းမေးမြန်းရန်", qBtn4: "ဈေးနှုန်းမေးမြန်းရန်",
+  quoteNoteTitle: "ဘယ် Package နဲ့ စရမလဲ မသေချာသေးဘူးလား?",
+  quoteNote: "Free Consultation အခမဲ့ ဆွေးနွေးလို့ရပါတယ် — $10 (မြန်မာကျပ် ၅၀,၀၀၀ ဝန်းကျင်) မှ စတင်ပြီး Project အပ်နိုင်ပါတယ်။",
+  quoteBarBtn: "Free Consultation ဆွေးနွေးရန် →"
+});
+
+
+copy.en.srvSub = "Practical digital solutions built to grow your business — starting from <b>$10 (~50,000 MMK)</b> with a <b>Free Consultation</b>.";
+copy.mm.srvSub = "သင့်လုပ်ငန်းတိုးတက်ဖို့ <b>$10 (မြန်မာကျပ် ၅၀,၀၀၀ ဝန်းကျင်)</b> မှ စတင်အပ်နှံနိုင်ပြီး <b>Free Consultation</b> ဖြင့် အခမဲ့ ဆွေးနွေးနိုင်ပါတယ်။";
+copy.en.planSub = "Projects start from <b>$10 (~50,000 MMK)</b> depending on scope and features. Start with a <b>Free Consultation</b> to get an exact quote.";
+copy.mm.planSub = "Project လိုအပ်ချက်အပေါ်မူတည်ပြီး <b>$10 (မြန်မာကျပ် ၅၀,၀၀၀ ဝန်းကျင်)</b> မှ စတင်အပ်နှံနိုင်ပါတယ်။ <b>Free Consultation</b> နဲ့ အခမဲ့ တိုင်ပင်လိုက်ပါ။";
+
 function applyLanguage() {
   const c = copy[lang];
   for (const [id, val] of Object.entries(c)) {
     const el = document.getElementById(id);
     if (!el) continue;
-    if (id === "heroTitle" || id === "pvTitle") el.innerHTML = val;
+    if (id === "heroTitle" || id === "pvTitle" || id === "srvSub" || id === "planSub") el.innerHTML = val;
     else el.textContent = val;
   }
   updateLangBadges();
