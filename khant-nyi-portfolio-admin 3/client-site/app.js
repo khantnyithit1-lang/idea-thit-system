@@ -87,6 +87,7 @@ function tabFromPath(pathname) {
 function switchTab(name, updateHistory = true) {
   if (name === "works") name = "sample-design";
   document.body.dataset.activeTab = name;
+  if (typeof syncServiceVideos === "function") syncServiceVideos(name);
   const isWorkTab = name === "sample-design" || name === "demo-website";
   document.querySelectorAll(".nav-tab").forEach(t => t.classList.toggle("active", t.dataset.tab === name));
   let activePanel = null;
@@ -787,29 +788,42 @@ window.addEventListener("popstate", (e) => {
 const initialTab = tabFromPath(window.location.pathname) || document.body.dataset.initialTab || "home";
 switchTab(initialTab, false);
 
-// Lazy-load & play Services V2 mascot videos only when visible (keeps mobile fast)
-(function initServiceVideos() {
+// Play Services V2 mascot videos smoothly when Services tab is visible
+function syncServiceVideos(activeTabName) {
   const videos = document.querySelectorAll("video.sv2-video");
   if (!videos.length) return;
   const prefersReduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (prefersReduced || !("IntersectionObserver" in window)) return;
+  videos.forEach(v => {
+    v.muted = true;
+    v.defaultMuted = true;
+    if (activeTabName === "services" && !prefersReduced) {
+      const p = v.play();
+      if (p && typeof p.catch === "function") p.catch(() => {});
+    } else {
+      if (!v.paused) v.pause();
+    }
+  });
+}
 
-  const io = new IntersectionObserver((entries) => {
-    entries.forEach(entry => {
-      const v = entry.target;
-      if (entry.isIntersecting) {
-        if (!v.src && v.dataset.src) {
-          v.src = v.dataset.src;
-          v.load();
+(function initServiceVideos() {
+  const videos = document.querySelectorAll("video.sv2-video");
+  if (!videos.length) return;
+  if ("IntersectionObserver" in window) {
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        const v = entry.target;
+        const srvPanel = document.getElementById("panel-services");
+        if (srvPanel && !srvPanel.hidden && entry.isIntersecting) {
+          v.muted = true;
+          v.defaultMuted = true;
+          const p = v.play();
+          if (p && typeof p.catch === "function") p.catch(() => {});
+        } else if (!entry.isIntersecting && !v.paused) {
+          v.pause();
         }
-        v.muted = true;
-        const p = v.play();
-        if (p && typeof p.catch === "function") p.catch(() => {});
-      } else {
-        if (!v.paused) v.pause();
-      }
-    });
-  }, { rootMargin: "120px 0px", threshold: 0.15 });
-
-  videos.forEach(v => io.observe(v));
+      });
+    }, { threshold: 0.1 });
+    videos.forEach(v => io.observe(v));
+  }
+  syncServiceVideos(document.body.dataset.activeTab || document.body.dataset.initialTab || "home");
 })();
