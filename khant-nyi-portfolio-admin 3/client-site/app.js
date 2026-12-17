@@ -100,8 +100,8 @@ function switchTab(name, updateHistory = true) {
     activeType = name === "sample-design" ? "ads-design" : "demo-website";
     activeCategory = "";
     document.getElementById("worksTitle").textContent = name === "sample-design"
-      ? (lang === "mm" ? "Design နမူနာများ (Concept & Brand Design)" : "Sample Design")
-      : (lang === "mm" ? "Website နှင့် System နမူနာများ" : "Website & System Demos");
+      ? "Sample Design"
+      : "Website & System Demos";
     document.getElementById("worksSub").textContent = name === "sample-design"
       ? (lang === "mm"
           ? "သင့်လုပ်ငန်းရဲ့ Brand ပုံရိပ်နဲ့ အလိုက်ဖက်ဆုံး ဖြစ်မယ့် ဒီဇိုင်းတွေကို သီးသန့် ဖန်တီးပေးပါတယ်။ အောက်မှာ လုပ်ငန်းအမျိုးအစားအလိုက် ဖန်တီးထားတဲ့ နမူနာတွေကို ရွေးချယ်ကြည့်ရှုနိုင်ပါတယ်။"
