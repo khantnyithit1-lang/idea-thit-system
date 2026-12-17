@@ -1059,3 +1059,54 @@ body[data-active-tab="home"] .wrap{padding-bottom:0 !important}
 .sv2-frame:hover video.sv2-video{
   transform:scale(1.02);
 }
+
+/* === Services V2 Ambient Studio Background (Grid + Alternating Cyber Orange Auras) === */
+#panel-services{
+  position:relative;
+  background:
+    radial-gradient(60% 420px at 50% 0%, rgba(255,90,31,.16), transparent 72%),
+    radial-gradient(38% 520px at 88% 22%, rgba(255,90,31,.10), transparent 75%),
+    radial-gradient(38% 520px at 12% 40%, rgba(255,120,45,.09), transparent 75%),
+    radial-gradient(40% 520px at 86% 62%, rgba(255,90,31,.09), transparent 75%),
+    linear-gradient(180deg, #0b0d11 0%, #0e1118 45%, #0b0e14 100%);
+}
+.sv2-showcases{
+  position:relative;
+  background-image:
+    radial-gradient(rgba(255,255,255,.045) 1px, transparent 1px);
+  background-size:28px 28px;
+}
+.sv2-row{
+  position:relative;
+}
+.sv2-row::before{
+  content:"";
+  position:absolute;
+  width:min(540px, 60vw);
+  height:min(420px, 50vw);
+  top:50%;
+  transform:translateY(-50%);
+  border-radius:50%;
+  background:radial-gradient(circle, rgba(255,90,31,.16) 0%, rgba(255,90,31,.05) 45%, transparent 72%);
+  filter:blur(42px);
+  pointer-events:none;
+  z-index:0;
+}
+.sv2-row:not(.is-reverse)::before{right:-6%}
+.sv2-row.is-reverse::before{left:-6%}
+.sv2-row > *{position:relative;z-index:1}
+.sv2-benefits{
+  background:
+    radial-gradient(50% 340px at 50% 0%, rgba(255,90,31,.09), transparent 72%),
+    linear-gradient(180deg, rgba(16,20,28,.85) 0%, rgba(11,14,20,.92) 100%);
+}
+.sv2-process{
+  background:
+    radial-gradient(50% 300px at 50% 50%, rgba(255,90,31,.08), transparent 72%),
+    rgba(13,16,22,.65);
+}
+.sv2-faq{
+  background:
+    radial-gradient(40% 340px at 15% 40%, rgba(255,90,31,.09), transparent 75%),
+    rgba(11,13,18,.8);
+}
