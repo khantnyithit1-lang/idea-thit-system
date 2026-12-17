@@ -1,0 +1,95 @@
+
+{
+  "redirects": [
+    {
+      "source": "/index.html",
+      "destination": "/",
+      "permanent": true
+    },
+    {
+      "source": "/services.html",
+      "destination": "/services",
+      "permanent": true
+    },
+    {
+      "source": "/sample-design.html",
+      "destination": "/design",
+      "permanent": true
+    },
+    {
+      "source": "/demo-website.html",
+      "destination": "/website",
+      "permanent": true
+    },
+    {
+      "source": "/ai-chatbot.html",
+      "destination": "/ai",
+      "permanent": true
+    },
+    {
+      "source": "/about.html",
+      "destination": "/about",
+      "permanent": true
+    },
+    {
+      "source": "/faq.html",
+      "destination": "/faq",
+      "permanent": true
+    },
+    {
+      "source": "/contact.html",
+      "destination": "/contact",
+      "permanent": true
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/api/projects",
+      "destination": "https://portfolio-public-api.khantnyithit1.workers.dev/api/projects"
+    },
+    {
+      "source": "/api/projects/:slug*",
+      "destination": "https://portfolio-public-api.khantnyithit1.workers.dev/api/projects/:slug*"
+    },
+    {
+      "source": "/media/:id*",
+      "destination": "https://portfolio-public-api.khantnyithit1.workers.dev/media/:id*"
+    },
+    {
+      "source": "/api/chat",
+      "destination": "https://idea-thit-ai.khantnyithit1.workers.dev/api/chat"
+    },
+    {
+      "source": "/api/inquiry",
+      "destination": "https://idea-thit-ai.khantnyithit1.workers.dev/api/inquiry"
+    },
+    {
+      "source": "/services",
+      "destination": "/services.html"
+    },
+    {
+      "source": "/design",
+      "destination": "/sample-design.html"
+    },
+    {
+      "source": "/website",
+      "destination": "/demo-website.html"
+    },
+    {
+      "source": "/ai",
+      "destination": "/ai-chatbot.html"
+    },
+    {
+      "source": "/about",
+      "destination": "/about.html"
+    },
+    {
+      "source": "/faq",
+      "destination": "/faq.html"
+    },
+    {
+      "source": "/contact",
+      "destination": "/contact.html"
+    }
+  ]
+}
