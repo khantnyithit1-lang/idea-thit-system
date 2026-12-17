@@ -1060,53 +1060,48 @@ body[data-active-tab="home"] .wrap{padding-bottom:0 !important}
   transform:scale(1.02);
 }
 
-/* === Services V2 Ambient Studio Background (Grid + Alternating Cyber Orange Auras) === */
+/* === Services V2 Cosmic Orange Stardust Background === */
 #panel-services{
   position:relative;
-  background:
-    radial-gradient(60% 420px at 50% 0%, rgba(255,90,31,.16), transparent 72%),
-    radial-gradient(38% 520px at 88% 22%, rgba(255,90,31,.10), transparent 75%),
-    radial-gradient(38% 520px at 12% 40%, rgba(255,120,45,.09), transparent 75%),
-    radial-gradient(40% 520px at 86% 62%, rgba(255,90,31,.09), transparent 75%),
-    linear-gradient(180deg, #0b0d11 0%, #0e1118 45%, #0b0e14 100%);
-}
-.sv2-showcases{
-  position:relative;
+  background-color:#090b0f;
   background-image:
-    radial-gradient(rgba(255,255,255,.045) 1px, transparent 1px);
-  background-size:28px 28px;
+    linear-gradient(180deg, rgba(9,11,15,.48) 0%, rgba(9,11,15,.36) 45%, rgba(9,11,15,.72) 100%),
+    url("/images/srv-cosmic-bg.jpg");
+  background-size:cover;
+  background-position:center center;
+  background-repeat:no-repeat;
+  background-attachment:fixed;
 }
-.sv2-row{
-  position:relative;
+.sv2-hero,
+.sv2-showcases,
+.sv2-benefits,
+.sv2-why,
+.sv2-process,
+.sv2-faq,
+.sv2-cta-band{
+  background:transparent !important;
 }
-.sv2-row::before{
-  content:"";
-  position:absolute;
-  width:min(540px, 60vw);
-  height:min(420px, 50vw);
-  top:50%;
-  transform:translateY(-50%);
-  border-radius:50%;
-  background:radial-gradient(circle, rgba(255,90,31,.16) 0%, rgba(255,90,31,.05) 45%, transparent 72%);
-  filter:blur(42px);
-  pointer-events:none;
-  z-index:0;
+.sv2-hero{
+  background:radial-gradient(60% 90% at 50% 0%, rgba(255,90,31,.16), transparent 72%) !important;
 }
-.sv2-row:not(.is-reverse)::before{right:-6%}
-.sv2-row.is-reverse::before{left:-6%}
-.sv2-row > *{position:relative;z-index:1}
 .sv2-benefits{
-  background:
-    radial-gradient(50% 340px at 50% 0%, rgba(255,90,31,.09), transparent 72%),
-    linear-gradient(180deg, rgba(16,20,28,.85) 0%, rgba(11,14,20,.92) 100%);
+  background:rgba(10,13,19,.52) !important;
+  backdrop-filter:blur(6px);
+}
+.sv2-why{
+  background:rgba(8,10,15,.58) !important;
+  backdrop-filter:blur(6px);
 }
 .sv2-process{
-  background:
-    radial-gradient(50% 300px at 50% 50%, rgba(255,90,31,.08), transparent 72%),
-    rgba(13,16,22,.65);
+  background:rgba(10,13,19,.45) !important;
 }
 .sv2-faq{
-  background:
-    radial-gradient(40% 340px at 15% 40%, rgba(255,90,31,.09), transparent 75%),
-    rgba(11,13,18,.8);
+  background:rgba(8,10,15,.62) !important;
+  backdrop-filter:blur(6px);
+}
+.sv2-cta-band{
+  background:radial-gradient(55% 130% at 80% 50%, rgba(255,90,31,.2), transparent 70%), rgba(9,11,15,.75) !important;
+}
+@media (max-width:780px){
+  #panel-services{background-attachment:scroll}
 }
