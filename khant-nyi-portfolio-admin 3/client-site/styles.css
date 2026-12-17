@@ -432,6 +432,7 @@ button{
 .ai-chip:hover{border-color:var(--orange);color:#ffb08d}
 
 /* About */
+#aboutBio,#valHead,#whyHead{padding-inline:max(var(--page-gutter),calc((100vw - var(--content-width))/2));max-width:none !important}
 .vm-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:24px;padding-inline:max(var(--page-gutter),calc((100vw - var(--content-width))/2))}
 .vm-card{background:linear-gradient(155deg,var(--panel),#121317);border:1px solid rgba(255,255,255,.095);border-radius:var(--radius-card);padding:clamp(18px,2.2vw,26px);box-shadow:0 8px 26px rgba(0,0,0,.12)}
 .vm-card small{color:var(--orange);font-weight:800;font-size:11px;letter-spacing:1.4px;text-transform:uppercase}
@@ -572,7 +573,7 @@ dialog::backdrop{background:rgba(0,0,0,.8);backdrop-filter:blur(6px)}
   .sp-slide.is-right{opacity:.22;transform:translate3d(54%,8px,-90px) scale(.66) rotateY(-10deg)}
 
   .section-head,.pillars,.srv-grid,.process-grid,.grid,.cat-filters,
-  .ai-tab-grid,.vm-grid,.values-grid,.why-list,.pricing,.faq-list,.contact-grid,.addon-bar{
+  .ai-tab-grid,#aboutBio,#valHead,#whyHead,.vm-grid,.values-grid,.why-list,.pricing,.faq-list,.contact-grid,.addon-bar{
     padding-inline:16px;
   }
   .section-head h2{font-size:23px}
