@@ -403,7 +403,7 @@ Object.assign(copy.mm, {
   svTab3: "Systems & APIs",
   svTab4: "AI Chat Bot",
   sr1Tag: "01 · Creative & Content",
-  sr1Desc: "Monthly Content Calendar ရေးဆွဲခြင်း၊ Reels ဗီဒီယိုနဲ့ ကြော်ငြာဒီဇိုင်း ဖန်တီးခြင်းတွေကို တစ်စုတစ်စည်းတည်း စီစဉ်ပေးပါတယ်။ Starter Project တွေကို $10 (မြန်မာကျပ် ၅၀,၀၀၀ ဝန်းကျင်) မှ စတင်အပ်နှံနိုင်ပါတယ်။",
+  sr1Desc: "Monthly Content Calendar၊ Reels ဗီဒီယိုနဲ့ ကြော်ငြာဒီဇိုင်းတွေကို တစ်နေရာတည်း စီစဉ်ဖန်တီးပေးပါတယ်။ $10 (မြန်မာကျပ် ၅၀,၀၀၀ ဝန်းကျင်) မှ စတင်အပ်နိုင်ပါတယ်။",
   sr1Btn: "Free Consultation ဆွေးနွေးမည်", sr1Link: "Design နမူနာကြည့်ရန် →",
   sr2Tag: "02 · Web & Storefronts",
   sr2Desc: "ပြင်ဆင်ရလွယ်တဲ့ CMS Website၊ E-Commerce ဆိုင်ခွဲတွေ၊ Front-End UI/UX နဲ့ SEO ပြည့်စုံတဲ့ Web Design တွေကို ဖုန်းနဲ့ ကွန်ပျူတာအားလုံးမှာ မြန်မြန်ဆန်ဆန် ပွင့်အောင် တည်ဆောက်ပေးပါတယ်။",
@@ -447,27 +447,27 @@ Object.assign(copy.mm, {
 
 // Rich HTML headlines (100% original iDea Thit)
 copy.en.srvTitle = 'Fresh Ideas. <span class="sv2-accent">Built to Work.</span>';
-copy.mm.srvTitle = 'ဆန်းသစ်တဲ့ အိုင်ဒီယာ။ <span class="sv2-accent">လက်တွေ့သုံး စနစ်များ။</span>';
+copy.mm.srvTitle = 'Fresh Ideas. <span class="sv2-accent">Built to Work.</span>';
 copy.en.srvSub = 'Everything your brand needs under one roof — creative content, modern websites, custom systems, and 24/7 AI bots. Kick off from <b>$10 (~50,000 MMK)</b> with a <b>Free Consultation</b>.';
 copy.mm.srvSub = 'သင့် Brand လိုအပ်သမျှ တစ်နေရာတည်း — Content, Website, Business System နဲ့ 24/7 AI Bot တွေကို <b>$10 (မြန်မာကျပ် ၅၀,၀၀၀ ဝန်းကျင်)</b> မှ စတင်ပြီး <b>Free Consultation</b> နဲ့ ဆွေးနွေးနိုင်ပါတယ်။';
 copy.en.sr1Title = 'Stories &amp; Visuals That <span class="sv2-accent">Catch Every Eye</span>';
-copy.mm.sr1Title = 'မျက်စိကျစေမယ့် <span class="sv2-accent">Content &amp; Reels</span>';
+copy.mm.sr1Title = 'Stories &amp; Visuals That <span class="sv2-accent">Catch Every Eye</span>';
 copy.en.sr2Title = 'Fast, Clean Websites <span class="sv2-accent">Ready to Rank</span>';
-copy.mm.sr2Title = 'မြန်ဆန်သပ်ရပ်တဲ့ <span class="sv2-accent">Websites &amp; SEO</span>';
+copy.mm.sr2Title = 'Fast, Clean Websites <span class="sv2-accent">Ready to Rank</span>';
 copy.en.sr3Title = 'Smart Systems <span class="sv2-accent">Wired for Daily Work</span>';
-copy.mm.sr3Title = 'နေ့စဉ်လုပ်ငန်းအတွက် <span class="sv2-accent">Smart Systems</span>';
+copy.mm.sr3Title = 'Smart Systems <span class="sv2-accent">Wired for Daily Work</span>';
 copy.en.sr4Title = 'Instant Replies, <span class="sv2-accent">Day and Night</span>';
-copy.mm.sr4Title = 'နေ့ညမရွေး <span class="sv2-accent">ချက်ချင်းဖြေပေးမယ့် AI</span>';
+copy.mm.sr4Title = 'Instant Replies, <span class="sv2-accent">Day and Night</span>';
 copy.en.svBenTitle = 'Why Brands Work With <span class="sv2-accent">iDea Thit</span>';
-copy.mm.svBenTitle = 'ဘာကြောင့် <span class="sv2-accent">iDea Thit</span> နဲ့ လက်တွဲကြလဲ';
+copy.mm.svBenTitle = 'Why Brands Work With <span class="sv2-accent">iDea Thit</span>';
 copy.en.svWhyTitle = 'One Studio.<br>Every <span class="sv2-accent">Digital Piece</span>.';
-copy.mm.svWhyTitle = 'တစ်နေရာတည်း။<br><span class="sv2-accent">အစအဆုံး အဆင်သင့်</span>။';
+copy.mm.svWhyTitle = 'One Studio.<br>Every <span class="sv2-accent">Digital Piece</span>.';
 copy.en.procTitle = 'From First Idea to <span class="sv2-accent">Live Launch</span>';
-copy.mm.procTitle = 'ပထမအိုင်ဒီယာမှ <span class="sv2-accent">Live Launch အထိ</span>';
+copy.mm.procTitle = 'From First Idea to <span class="sv2-accent">Live Launch</span>';
 copy.en.svFaqTitle = 'Quick Answers<br><span class="sv2-accent">Before You Start</span>';
-copy.mm.svFaqTitle = 'မစခင် သိထားသင့်တဲ့<br><span class="sv2-accent">အမေးများ</span>';
+copy.mm.svFaqTitle = 'Quick Answers<br><span class="sv2-accent">Before You Start</span>';
 copy.en.svCtaTitle = 'Have an idea? Let\'s turn it<br>into <span class="sv2-accent">something real.</span>';
-copy.mm.svCtaTitle = 'အိုင်ဒီယာရှိလား?<br><span class="sv2-accent">လက်တွေ့ အကောင်အထည်</span> ဖော်ကြမယ်';
+copy.mm.svCtaTitle = 'Have an idea? Let\'s turn it<br>into <span class="sv2-accent">something real.</span>';
 
 // Smooth-scroll handler for Services V2 jump tabs
 document.querySelectorAll(".sv2-jtab").forEach(btn => {
