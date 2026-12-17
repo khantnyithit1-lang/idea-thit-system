@@ -51,7 +51,7 @@
   <link href="https://fonts.googleapis.com" rel="preconnect">
   <link crossorigin href="https://fonts.gstatic.com" rel="preconnect">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css?v=3">
+  <link rel="stylesheet" href="/styles.css?v=5">
   <noscript><style>.splash-screen{display:none!important}</style></noscript>
 </head>
 <body data-initial-tab="home">
@@ -422,20 +422,18 @@
           </p>
         </div>
       </div>
-      <!-- Large Frameless Sample Concept Design Showcase -->
+
+      <!-- Large Frameless Sample Concept Design Showcase (shown only on Design tab) -->
       <div class="spotlight-showcase" id="heroShowcase">
-        <div class="sp-top-label">
-          <span>✦ Sample Concept Design</span>
-        </div>
-
+        <div class="sp-top-label"><span>✦ Sample Concept Design</span></div>
         <div class="sp-stage" id="spStage" title="Click to preview full size">
-
           <div id="spSlidesWrap" style="position:absolute; inset:0">
             <div class="sp-slide active is-center">
-              <img alt="Sample concept design" class="sp-artwork" src="/images/logo.png" data-logo-copy>
+              <div class="sp-skeleton" aria-label="Loading sample designs"></div>
             </div>
           </div>
         </div>
+      </div>
 
       <div class="cat-filters" hidden id="catFilters"></div>
       <div class="grid" id="grid"></div>
