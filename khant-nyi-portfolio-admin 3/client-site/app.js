@@ -56,7 +56,33 @@ function triggerStagger(container) {
   });
 }
 
-function switchTab(name) {
+
+const TAB_ROUTES = {
+  "home": { path: "/", title: "iDea Thit Digital Solution — Fresh Ideas. Smart Systems." },
+  "services": { path: "/services", title: "Digital Services in Myanmar | iDea Thit" },
+  "sample-design": { path: "/design", title: "Graphic Design Portfolio | Creative Designs by iDea Thit" },
+  "demo-website": { path: "/website", title: "Website Design & Development Portfolio | iDea Thit" },
+  "ai-chatbot": { path: "/ai", title: "AI Chatbot & Business Automation | iDea Thit" },
+  "about": { path: "/about", title: "About iDea Thit Digital Solutions | Our Vision & Mission" },
+  "faq": { path: "/faq", title: "Frequently Asked Questions | iDea Thit Digital Solutions" },
+  "contact": { path: "/contact", title: "Contact iDea Thit | Digital Solutions Myanmar" }
+};
+
+function tabFromPath(pathname) {
+  const clean = (pathname || "/").replace(/\/+$|\.html$/gi, "") || "/";
+  if (clean === "/" || clean === "/index") return "home";
+  for (const [tab, cfg] of Object.entries(TAB_ROUTES)) {
+    if (cfg.path === clean) return tab;
+  }
+  const aliases = {
+    "/sample-design": "sample-design",
+    "/demo-website": "demo-website",
+    "/ai-chatbot": "ai-chatbot"
+  };
+  return aliases[clean] || null;
+}
+
+function switchTab(name, updateHistory = true) {
   if (name === "works") name = "sample-design";
   const isWorkTab = name === "sample-design" || name === "demo-website";
   document.querySelectorAll(".nav-tab").forEach(t => t.classList.toggle("active", t.dataset.tab === name));
@@ -86,6 +112,16 @@ function switchTab(name) {
   document.getElementById("menuToggle").textContent = "☰";
   document.getElementById("menuToggle").setAttribute("aria-expanded", "false");
   document.getElementById("menuToggle").setAttribute("aria-label", "Open navigation menu");
+  const routeInfo = TAB_ROUTES[name];
+  if (routeInfo) {
+    document.title = routeInfo.title;
+    if (updateHistory && window.location.protocol !== "file:") {
+      const currentClean = (window.location.pathname || "/").replace(/\/+$/, "") || "/";
+      if (currentClean !== routeInfo.path) {
+        try { history.pushState({ tab: name }, "", routeInfo.path); } catch {}
+      }
+    }
+  }
   window.scrollTo({ top: 0, behavior: "smooth" });
 }
 
@@ -597,6 +633,12 @@ setInterval(() => {
   }
 }, 2900);
 
-// Open the tab specified on <body data-initial-tab="..."> (defaults to "home")
-const initialTab = document.body.dataset.initialTab || "home";
-switchTab(initialTab);
+// Sync browser Back/Forward navigation with active tab
+window.addEventListener("popstate", (e) => {
+  const tab = (e.state && e.state.tab) || tabFromPath(window.location.pathname) || document.body.dataset.initialTab || "home";
+  switchTab(tab, false);
+});
+
+// Open the tab matching current URL path or <body data-initial-tab="...">
+const initialTab = tabFromPath(window.location.pathname) || document.body.dataset.initialTab || "home";
+switchTab(initialTab, false);
