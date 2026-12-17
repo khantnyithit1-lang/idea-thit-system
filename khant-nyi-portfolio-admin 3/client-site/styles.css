@@ -1105,3 +1105,48 @@ body[data-active-tab="home"] .wrap{padding-bottom:0 !important}
 @media (max-width:780px){
   #panel-services{background-attachment:scroll}
 }
+
+/* === Works / Design & Website Demo Page Polish === */
+#panel-works{
+  position:relative;
+  min-height:calc(100svh - var(--nav-h));
+  padding-bottom:64px;
+  background-color:#090b0f;
+  background-image:
+    linear-gradient(180deg, rgba(9,11,15,.52) 0%, rgba(9,11,15,.38) 45%, rgba(9,11,15,.72) 100%),
+    url("/images/srv-cosmic-bg.jpg");
+  background-size:100% auto;
+  background-position:center top;
+  background-repeat:repeat-y;
+  background-attachment:scroll;
+}
+#panel-works .section-head{
+  margin-top:0;
+  padding-top:34px;
+}
+#panel-works .section-head h2{
+  color:#fff;
+  font-weight:900;
+}
+#panel-works .cat-filters{
+  position:relative;
+  z-index:2;
+}
+#panel-works .grid{
+  position:relative;
+  z-index:2;
+}
+@keyframes spShimmer{
+  0%{background-position:-200% 0}
+  100%{background-position:200% 0}
+}
+.sp-skeleton{
+  width:100%;
+  height:100%;
+  min-height:280px;
+  border-radius:18px;
+  border:1px solid rgba(255,90,31,.18);
+  background:linear-gradient(90deg, rgba(20,24,33,.92) 25%, rgba(36,42,56,.92) 50%, rgba(20,24,33,.92) 75%);
+  background-size:200% 100%;
+  animation:spShimmer 1.6s ease-in-out infinite;
+}
