@@ -1123,3 +1123,22 @@ if (tabChatLogObserverTarget && typeof MutationObserver !== "undefined") {
   });
   aiScrollObs.observe(tabChatLogObserverTarget, { childList: true, subtree: true });
 }
+
+// === AI Chat App V6: Left Sidebar Quick Questions & New Chat ===
+document.querySelectorAll(".gx-sidebar [data-q]").forEach(btn => {
+  btn.addEventListener("click", () => {
+    const q = btn.getAttribute("data-q");
+    if (q && typeof sendTabChatQuestion === "function") {
+      sendTabChatQuestion(q);
+      const stage = document.getElementById("gxStage");
+      if (stage) stage.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    }
+  });
+});
+const gxSideNewBtn = document.getElementById("gxSideNewBtn");
+if (gxSideNewBtn) {
+  gxSideNewBtn.addEventListener("click", () => {
+    const resetBtn = document.getElementById("aiClearChatBtn");
+    if (resetBtn) resetBtn.click();
+  });
+}
