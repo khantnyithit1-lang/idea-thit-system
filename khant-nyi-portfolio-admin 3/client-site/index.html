@@ -51,7 +51,7 @@
   <link href="https://fonts.googleapis.com" rel="preconnect">
   <link crossorigin href="https://fonts.gstatic.com" rel="preconnect">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css?v=14">
+  <link rel="stylesheet" href="/styles.css?v=15">
   <noscript><style>.splash-screen{display:none!important}</style></noscript>
 </head>
 <body data-initial-tab="home">
@@ -501,52 +501,104 @@
 
     <!-- TAB 3.5: AI CHAT BOT -->
     <section class="tab-panel" hidden id="panel-ai-chatbot">
-      <div class="gx-app" id="gxApp">
-        <!-- Minimal App Top Bar -->
-        <div class="gx-topbar">
-          <div class="gx-topbar-left">
-            <span class="gx-dot"></span>
-            <span class="gx-title">AI Chat</span>
-          </div>
-          <div class="gx-topbar-right">
-            <button class="gx-new-btn" hidden id="aiClearChatBtn" type="button" title="New Chat">✎ New Chat</button>
-          </div>
-        </div>
+      <div class="gx-shell" id="gxApp">
+        <!-- Left Sidebar Rail (desktop fills empty side cleanly, Genspark-style) -->
+        <aside class="gx-sidebar" aria-label="AI Chat shortcuts">
+          <button class="gx-side-new" id="gxSideNewBtn" type="button">+ New Chat</button>
 
-        <!-- Center Stage: Welcome Greeting OR Clean Conversation Stream -->
-        <div class="gx-stage" id="gxStage">
-          <div class="gx-welcome" id="gxWelcome">
-            <img class="gx-mascot" src="/images/ai-mascot-hero.webp" alt="iDea Thit AI mascot" loading="eager">
-            <h2 id="aiTabTitle">Ask iDea Thit AI.</h2>
+          <div class="gx-side-group">
+            <span class="gx-side-label">QUICK QUESTIONS</span>
+            <button class="gx-side-item" data-q="ဈေးနှုန်းနဲ့ အစပြုလို့ရတဲ့ Package များအကြောင်း သိချင်ပါတယ်" type="button">💰 Starting from $10</button>
+            <button class="gx-side-item" data-q="အခမဲ့တိုင်ပင်ဆွေးနွေးချင်ပါတယ် ဘယ်လိုစတင်ရမလဲ?" type="button">🤝 Free Consultation</button>
+            <button class="gx-side-item" data-q="Website နဲ့ POS/CRM လုပ်ငန်းသုံးစနစ် နမူနာများ ကြည့်ချင်ပါတယ်" type="button">💻 Website &amp; POS Demos</button>
+            <button class="gx-side-item" data-q="Social Media အတွက် Content Calendar ဆွဲပေးပါသလား?" type="button">📅 Content Calendar</button>
           </div>
 
-          <div class="gx-log" id="tabChatLog" hidden></div>
-        </div>
-
-        <!-- Docked Bottom Composer -->
-        <div class="gx-dock">
-          <div class="gx-tabs" id="aiQuickChips">
-            <button class="gx-chip gx-chip-active" type="button" disabled>✦ AI Chat</button>
-            <button class="gx-chip ai-chip" data-q="ဈေးနှုန်းနဲ့ အစပြုလို့ရတဲ့ Package များအကြောင်း သိချင်ပါတယ်" type="button">Starting from $10 →</button>
-            <button class="gx-chip ai-chip" data-q="အခမဲ့တိုင်ပင်ဆွေးနွေးချင်ပါတယ် ဘယ်လိုစတင်ရမလဲ?" type="button">Free Consultation →</button>
-            <button class="gx-chip ai-chip" data-q="Website နဲ့ POS/CRM လုပ်ငန်းသုံးစနစ် နမူနာများ ကြည့်ချင်ပါတယ်" type="button">Website &amp; POS Demos →</button>
-            <button class="gx-chip ai-chip" data-q="Social Media အတွက် Content Calendar ဆွဲပေးပါသလား?" type="button">Content Calendar →</button>
+          <div class="gx-side-group">
+            <span class="gx-side-label">CHANNELS</span>
+            <a class="gx-side-item" href="https://t.me/ideathit_ai_bot" rel="noopener noreferrer" target="_blank">✈ Telegram Bot ↗</a>
+            <button class="gx-side-item" data-go="contact" data-select-service="AI Chatbot & Automation" type="button">⚡ Request AI Setup</button>
+            <button class="gx-side-item" data-go="portfolio" type="button">🎨 View Portfolio</button>
           </div>
 
-          <form class="gx-composer" id="tabChatForm">
-            <input id="tabChatInput" placeholder="Ask anything about iDea Thit..." required autocomplete="off">
-            <div class="gx-composer-bar">
-              <div class="gx-bar-left">
-                <a class="gx-pill-link" href="https://t.me/ideathit_ai_bot" id="aiTgBtn" rel="noopener noreferrer" target="_blank">
-                  <span class="gx-pill-dot"></span> Telegram Bot ↗
-                </a>
-                <button class="gx-pill-link gx-pill-ghost" data-go="contact" data-select-service="AI Chatbot & Automation" id="aiQuoteBtn" type="button">
-                  Request AI Setup
-                </button>
-              </div>
-              <button class="gx-send" type="submit" aria-label="Send message">↵</button>
+          <div class="gx-side-foot">
+            <img src="/images/ai-mascot-hero.webp" alt="" loading="lazy">
+            <div>
+              <b>iDea Thit AI</b>
+              <small>24/7 MM / EN Q&amp;A</small>
             </div>
-          </form>
+          </div>
+        </aside>
+
+        <!-- Main Chat Interface (kept exactly as approved) -->
+        <div class="gx-app">
+          <div class="gx-topbar">
+            <div class="gx-topbar-left">
+              <span class="gx-dot"></span>
+              <span class="gx-title">AI Chat</span>
+            </div>
+            <div class="gx-topbar-right">
+              <button class="gx-new-btn" hidden id="aiClearChatBtn" type="button" title="New Chat">✎ New Chat</button>
+            </div>
+          </div>
+
+          <div class="gx-stage" id="gxStage">
+            <div class="gx-welcome" id="gxWelcome">
+              <img class="gx-mascot" src="/images/ai-mascot-hero.webp" alt="iDea Thit AI mascot" loading="eager">
+              <h2 id="aiTabTitle">Ask iDea Thit AI.</h2>
+              <p class="gx-welcome-sub">24/7 instant answers in Myanmar &amp; English — pricing, demos, design &amp; automation.</p>
+            </div>
+
+            <div class="gx-log" id="tabChatLog" hidden></div>
+          </div>
+
+          <div class="gx-dock">
+            <div class="gx-tabs" id="aiQuickChips">
+              <button class="gx-chip gx-chip-active" type="button" disabled>✦ AI Chat</button>
+              <button class="gx-chip ai-chip" data-q="ဈေးနှုန်းနဲ့ အစပြုလို့ရတဲ့ Package များအကြောင်း သိချင်ပါတယ်" type="button">Starting from $10 →</button>
+              <button class="gx-chip ai-chip" data-q="အခမဲ့တိုင်ပင်ဆွေးနွေးချင်ပါတယ် ဘယ်လိုစတင်ရမလဲ?" type="button">Free Consultation →</button>
+              <button class="gx-chip ai-chip" data-q="Website နဲ့ POS/CRM လုပ်ငန်းသုံးစနစ် နမူနာများ ကြည့်ချင်ပါတယ်" type="button">Website &amp; POS Demos →</button>
+              <button class="gx-chip ai-chip" data-q="Social Media အတွက် Content Calendar ဆွဲပေးပါသလား?" type="button">Content Calendar →</button>
+            </div>
+
+            <form class="gx-composer" id="tabChatForm">
+              <input id="tabChatInput" placeholder="Ask anything about iDea Thit..." required autocomplete="off">
+              <div class="gx-composer-bar">
+                <div class="gx-bar-left">
+                  <a class="gx-pill-link" href="https://t.me/ideathit_ai_bot" id="aiTgBtn" rel="noopener noreferrer" target="_blank">
+                    <span class="gx-pill-dot"></span> Telegram Bot ↗
+                  </a>
+                  <button class="gx-pill-link gx-pill-ghost" data-go="contact" data-select-service="AI Chatbot & Automation" id="aiQuoteBtn" type="button">
+                    Request AI Setup
+                  </button>
+                </div>
+                <button class="gx-send" type="submit" aria-label="Send message">↵</button>
+              </div>
+            </form>
+          </div>
+        </div>
+      </div>
+
+      <!-- Clean Bottom Strip + Waving Mascot CTA below the Chat viewport -->
+      <div class="gx-below">
+        <div class="gx-trust-strip">
+          <div class="gx-trust-item"><b>24/7</b><span>Instant MM &amp; EN Replies</span></div>
+          <div class="gx-trust-item"><b>4 Channels</b><span>Facebook · Web · Telegram · TikTok</span></div>
+          <div class="gx-trust-item"><b>Real-Time</b><span>Instant Lead Alerts to Telegram</span></div>
+        </div>
+
+        <div class="pf-cta-band gx-cta-band">
+          <div class="pf-cta-mascot">
+            <img src="/images/pf-mascot-cta.webp?v=2" alt="iDea Thit waving mascot" loading="lazy">
+          </div>
+          <div class="pf-cta-copy">
+            <span class="pf-sec-tag" style="margin-bottom:8px">WANT THIS FOR YOUR BUSINESS?</span>
+            <h3>Put Your Customer Replies on <span class="dw-accent">Autopilot.</span></h3>
+            <p id="aiCtaSub">We train an AI just like this on your exact products, prices, and FAQs so you never miss a buyer—day or night.</p>
+          </div>
+          <div class="pf-cta-action">
+            <button class="cta-btn" data-go="contact" data-select-service="AI Chatbot & Automation">Request AI Bot Setup →</button>
+          </div>
         </div>
       </div>
     </section>
@@ -718,6 +770,6 @@
     </div>
   </dialog>
 
-  <script src="/app.js?v=8"></script>
+  <script src="/app.js?v=9"></script>
 </body>
 </html>
