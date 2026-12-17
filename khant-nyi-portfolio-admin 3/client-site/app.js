@@ -26,7 +26,10 @@ async function loadPublishedProjects() {
       images: (p.media || []).map(m => `${PUBLIC_API_URL}/media/${m.id}`)
     }));
     const showcaseEl = document.getElementById("heroShowcase");
-    if (showcaseEl) showcaseEl.hidden = name !== "sample-design";
+    const currentTab = document.body.dataset.activeTab || "home";
+    if (showcaseEl) showcaseEl.hidden = currentTab !== "sample-design";
+    const designCtaEl = document.getElementById("designCtaBand");
+    if (designCtaEl) designCtaEl.hidden = currentTab !== "sample-design";
     renderGrid();
     renderHeroShowcase();
   } catch (err) {
@@ -96,6 +99,10 @@ function switchTab(name, updateHistory = true) {
     p.hidden = p.id !== targetId;
     if (!p.hidden) activePanel = p;
   });
+  const showcaseEl = document.getElementById("heroShowcase");
+  if (showcaseEl) showcaseEl.hidden = name !== "sample-design";
+  const designCtaEl = document.getElementById("designCtaBand");
+  if (designCtaEl) designCtaEl.hidden = name !== "sample-design";
   if (isWorkTab) {
     activeType = name === "sample-design" ? "ads-design" : "demo-website";
     activeCategory = "";
@@ -109,6 +116,12 @@ function switchTab(name, updateHistory = true) {
       : (lang === "mm"
           ? "သင့်လုပ်ငန်းပုံစံနဲ့ ကိုက်ညီမည့် Website နှင့် လုပ်ငန်းသုံးစနစ် (System Prototype) နမူနာများကို လုပ်ငန်းအမျိုးအစားအလိုက် ဝင်ရောက်ကြည့်ရှုနိုင်ပါတယ်။"
           : "Explore interactive Website and System Prototype demos tailored to fit different Business Models.");
+    const ctaSub = document.getElementById("designCtaSub");
+    const ctaBtn = document.getElementById("designCtaBtn");
+    if (ctaSub) ctaSub.textContent = lang === "mm"
+      ? "Social Media Ads, Poster, Reels နဲ့ Brand Visual တွေကို သင့်လုပ်ငန်းအတွက် သီးသန့် ဖန်တီးပေးပါတယ်။"
+      : "Social media ads, posters, reels & complete brand visuals crafted for your business.";
+    if (ctaBtn) ctaBtn.textContent = lang === "mm" ? "ဒီဇိုင်းအပ်ရန် ဆက်သွယ်မယ် →" : "Start a Design Project →";
     renderGrid();
   }
   triggerStagger(activePanel);
@@ -270,6 +283,19 @@ function renderCategoryFilters() {
     activeCategory = "";
     return;
   }
+  if (activeType === "ads-design") {
+    if (activeCategory && activeCategory !== "all" && !cats.includes(activeCategory)) {
+      activeCategory = "all";
+    }
+    if (!activeCategory) activeCategory = "all";
+    wrap.hidden = false;
+    const allLabel = lang === "mm" ? "All Designs" : "All Designs";
+    wrap.innerHTML = [
+      `<button class="cat-pill ${activeCategory === "all" ? "active" : ""}" data-cat="all">${allLabel}</button>`,
+      ...cats.map(c => `<button class="cat-pill ${activeCategory === c ? "active" : ""}" data-cat="${c}">${c}</button>`)
+    ].join("");
+    return;
+  }
   if (!activeCategory || activeCategory === "all" || !cats.includes(activeCategory)) {
     activeCategory = cats[0];
   }
@@ -281,13 +307,40 @@ function renderCategoryFilters() {
 
 function renderGrid() {
   renderCategoryFilters();
+  const isDesign = activeType === "ads-design";
   const list = publishedProjects.filter(p =>
     matchesActiveType(p) &&
-    (!activeCategory || p.category_name === activeCategory)
+    (!activeCategory || activeCategory === "all" || p.category_name === activeCategory)
   );
   const grid = document.getElementById("grid");
+  grid.classList.toggle("design-masonry", isDesign);
   if (!list.length) {
     grid.innerHTML = '<p style="color:var(--muted)">Sample works will appear here once this site is connected to its server. You can contact us directly from the Contact tab.</p>';
+    return;
+  }
+  if (isDesign) {
+    const tiles = [];
+    list.forEach(p => {
+      const pIdx = publishedProjects.indexOf(p);
+      const imgs = p.images && p.images.length ? p.images : [];
+      imgs.forEach((src, imgIdx) => {
+        tiles.push({ p, pIdx, src, imgIdx, total: imgs.length });
+      });
+    });
+    if (!tiles.length) {
+      grid.innerHTML = '<p style="color:var(--muted)">No design artworks found in this category yet.</p>';
+      return;
+    }
+    grid.innerHTML = tiles.map((item, idx) => `
+      <figure class="mz-item anim-reveal" style="--delay:${Math.min(idx * 35, 360)}ms" data-open="${item.pIdx}" data-img-idx="${item.imgIdx}">
+        <img src="${item.src}" alt="${item.p.title}" loading="lazy">
+        ${item.total > 1 ? `<span class="mz-count">${item.imgIdx + 1}/${item.total}</span>` : ""}
+        <figcaption class="mz-overlay">
+          <span class="mz-cat">${item.p.category_name || "Concept Design"}</span>
+          <strong class="mz-title">${item.p.title}</strong>
+        </figcaption>
+      </figure>
+    `).join("");
     return;
   }
   grid.innerHTML = list.map((p, idx) => {
@@ -314,10 +367,11 @@ function renderGrid() {
   }).join("");
 }
 
-function openLightbox(idx) {
+function openLightbox(idx, startImgIdx = 0) {
   lbProject = publishedProjects[idx];
   if (!lbProject || !lbProject.images.length) return;
-  lbIdx = 0; updateLightbox(); document.getElementById("lightbox").showModal();
+  lbIdx = Math.max(0, Math.min(startImgIdx, lbProject.images.length - 1));
+  updateLightbox(); document.getElementById("lightbox").showModal();
 }
 function updateLightbox() {
   document.getElementById("lbTitle").textContent = lbProject.title;
@@ -327,7 +381,7 @@ function updateLightbox() {
   if (lbProject.demo_url) { demo.href = lbProject.demo_url; demo.hidden = false; } else { demo.hidden = true; }
 }
 
-document.getElementById("grid").addEventListener("click", e => { const el = e.target.closest("[data-open]"); if (el) openLightbox(Number(el.dataset.open)); });
+document.getElementById("grid").addEventListener("click", e => { const el = e.target.closest("[data-open]"); if (el) openLightbox(Number(el.dataset.open), Number(el.dataset.imgIdx || 0)); });
 document.getElementById("lbClose").onclick = () => document.getElementById("lightbox").close();
 document.getElementById("lbPrev").onclick = () => { lbIdx = (lbIdx - 1 + lbProject.images.length) % lbProject.images.length; updateLightbox(); };
 document.getElementById("lbNext").onclick = () => { lbIdx = (lbIdx + 1) % lbProject.images.length; updateLightbox(); };
