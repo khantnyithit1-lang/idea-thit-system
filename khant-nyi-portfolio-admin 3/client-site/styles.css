@@ -2881,3 +2881,46 @@ body[data-active-tab="ai-chatbot"] #panel-ai-chatbot{
     grid-template-columns:1fr;
   }
 }
+
+/* === AI Chat App V7: Remove Cluttered Sidebar + Add Sleek AI Reply Bubble === */
+.gx-shell{
+  display:block !important;
+  grid-template-columns:1fr !important;
+  max-width:100% !important;
+}
+.gx-sidebar{
+  display:none !important;
+}
+.gx-shell .gx-app{
+  width:100% !important;
+  max-width:980px !important;
+  margin:0 auto !important;
+  height:calc(100svh - var(--nav-h)) !important;
+  min-height:560px !important;
+}
+.gx-log{
+  max-width:820px !important;
+}
+.gx-msg-ai{
+  align-self:flex-start !important;
+  background:rgba(24,28,38,.88) !important;
+  border:1px solid rgba(255,255,255,.12) !important;
+  color:#eef1f6 !important;
+  font-size:15px !important;
+  line-height:1.86 !important;
+  padding:13px 18px !important;
+  border-radius:18px 18px 18px 4px !important;
+  max-width:82% !important;
+  backdrop-filter:blur(10px) !important;
+  box-shadow:0 8px 24px rgba(0,0,0,.28) !important;
+}
+.gx-msg-user{
+  max-width:76% !important;
+  box-shadow:0 8px 22px rgba(0,0,0,.22) !important;
+}
+@media (max-width:640px){
+  .gx-msg-ai{
+    max-width:90% !important;
+    padding:12px 15px !important;
+  }
+}
