@@ -1066,7 +1066,7 @@ body[data-active-tab="home"] .wrap{padding-bottom:0 !important}
   background-color:#090b0f;
   background-image:
     linear-gradient(180deg, rgba(9,11,15,.48) 0%, rgba(9,11,15,.36) 45%, rgba(9,11,15,.72) 100%),
-    url("/images/srv-cosmic-bg.jpg");
+    url("/images/srv-cosmic-bg.jpg?v=2");
   background-size:100% auto;
   background-position:center top;
   background-repeat:repeat-y;
@@ -1114,7 +1114,7 @@ body[data-active-tab="home"] .wrap{padding-bottom:0 !important}
   background-color:#090b0f;
   background-image:
     linear-gradient(180deg, rgba(9,11,15,.52) 0%, rgba(9,11,15,.38) 45%, rgba(9,11,15,.72) 100%),
-    url("/images/srv-cosmic-bg.jpg");
+    url("/images/srv-cosmic-bg.jpg?v=2");
   background-size:100% auto;
   background-position:center top;
   background-repeat:repeat-y;
