@@ -559,12 +559,77 @@ document.getElementById("aiToggle").onclick = () => {
 };
 document.getElementById("chatClose").onclick = () => { chatBox.style.display = "none"; chatBox.hidden = true; };
 
+// Safe chat message renderer (clickable URLs, emails, Telegram handles + preserves newlines)
+function renderChatContent(el, text) {
+  el.textContent = "";
+  const str = String(text || "");
+  const tokenRe = /(https?:\/\/[^\s<>"]+|[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}|@ideathit_ai_bot|@ideathitdigital)/g;
+  let last = 0;
+  let match;
+  while ((match = tokenRe.exec(str)) !== null) {
+    if (match.index > last) {
+      el.appendChild(document.createTextNode(str.slice(last, match.index)));
+    }
+    let raw = match[0];
+    let trailing = "";
+    if (/^https?:\/\//.test(raw)) {
+      while (raw.length > 0 && /[.,;:!?)'"\]၊။]+$/.test(raw)) {
+        trailing = raw.slice(-1) + trailing;
+        raw = raw.slice(0, -1);
+      }
+    }
+    const a = document.createElement("a");
+    a.className = "chat-link";
+    a.rel = "noopener noreferrer";
+    a.target = "_blank";
+    if (/^https?:\/\//.test(raw)) {
+      a.href = raw;
+    } else if (raw.includes("@") && !raw.startsWith("@")) {
+      a.href = "mailto:" + raw;
+      a.removeAttribute("target");
+    } else if (raw === "@ideathit_ai_bot") {
+      a.href = "https://t.me/ideathit_ai_bot";
+    } else if (raw === "@ideathitdigital") {
+      a.href = "https://www.tiktok.com/@ideathitdigital";
+    }
+    a.textContent = raw;
+    el.appendChild(a);
+    if (trailing) el.appendChild(document.createTextNode(trailing));
+    last = match.index + match[0].length;
+  }
+  if (last < str.length) {
+    el.appendChild(document.createTextNode(str.slice(last)));
+  }
+}
+
+function bindChatComposer(textareaId, formId, maxH) {
+  const ta = document.getElementById(textareaId);
+  const form = document.getElementById(formId);
+  if (!ta || !form) return;
+  const resize = () => {
+    ta.style.height = "auto";
+    ta.style.height = Math.min(ta.scrollHeight, maxH) + "px";
+  };
+  ta.addEventListener("input", resize);
+  ta.addEventListener("keydown", e => {
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) {
+      e.preventDefault();
+      if (ta.value.trim()) form.requestSubmit();
+    }
+  });
+  form.addEventListener("submit", () => {
+    setTimeout(() => { ta.style.height = "auto"; }, 0);
+  });
+}
+
 function appendMsg(text, isUser) {
   const div = document.createElement("div");
   div.style.cssText = isUser
     ? "align-self:flex-end;background:var(--orange);color:#1b100b;padding:8px 11px;border-radius:10px;font-weight:600;max-width:85%"
     : "align-self:flex-start;background:var(--panel2);color:var(--text);padding:8px 11px;border-radius:10px;max-width:88%";
-  div.textContent = text;
+  div.style.whiteSpace = "pre-wrap";
+  div.style.wordBreak = "break-word";
+  renderChatContent(div, text);
   chatLog.appendChild(div);
   chatLog.scrollTop = chatLog.scrollHeight;
 }
@@ -674,7 +739,7 @@ function appendTabChatMsg(text, isUser) {
 
   const div = document.createElement("div");
   div.className = isUser ? "gx-msg-user" : "gx-msg-ai";
-  div.textContent = text;
+  renderChatContent(div, text);
   tabChatLog.appendChild(div);
 
   const stage = document.getElementById("gxStage");
@@ -1136,3 +1201,6 @@ if (gxSideNewBtn) {
     if (resetBtn) resetBtn.click();
   });
 }
+
+bindChatComposer("chatInput", "chatForm", 96);
+bindChatComposer("tabChatInput", "tabChatForm", 160);
