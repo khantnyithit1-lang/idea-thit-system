@@ -51,7 +51,7 @@
   <link href="https://fonts.googleapis.com" rel="preconnect">
   <link crossorigin href="https://fonts.gstatic.com" rel="preconnect">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css?v=17">
+  <link rel="stylesheet" href="/styles.css?v=18">
   <noscript><style>.splash-screen{display:none!important}</style></noscript>
 </head>
 <body data-initial-tab="home">
@@ -694,42 +694,98 @@
 
     <!-- TAB 7: CONTACT -->
     <section class="tab-panel" hidden id="panel-contact">
-      <div class="section-head">
-        <div>
-          <p class="eyebrow">HAVE AN IDEA? LET'S TALK!</p>
-          <h2 id="contactTitle">Start a Conversation</h2>
+      <!-- 1. Split Editorial Hero + Exact Mascot -->
+      <div class="ct-hero">
+        <div class="ct-hero-copy">
+          <span class="dw-eyebrow">✦ LET'S BUILD SOMETHING REAL</span>
+          <h2 class="ct-hero-title" id="contactTitle">Start a <span class="dw-accent">Conversation.</span></h2>
+          <p class="ct-hero-sub" id="contactSub">
+            Ready to launch a fresh brand, fast website, custom system, or 24/7 AI bot? Tell us your idea—we'll map the smartest plan for your goals and budget.
+          </p>
+          <div class="dw-pills ct-hero-pills">
+            <span>Starting from $10</span>
+            <span>Free Consultation</span>
+            <span>Fast Reply</span>
+            <span>EN / မြန်မာ</span>
+          </div>
+        </div>
+        <div class="ct-hero-mascot">
+          <img src="/images/pf-mascot-web.webp?v=2" alt="iDea Thit mascot ready on laptop" loading="eager">
         </div>
       </div>
-      <div class="contact-grid">
-        <div class="contact-card">
-          <h3 id="cDirectT">Direct Channels</h3>
-          <p id="cDirectP">Whether you're starting a new business, refreshing your brand, building a website, or exploring automation, we'd love to hear about your project.</p>
-          <div style="display:grid; gap:14px; font-size:14px">
-            <div><span style="color:var(--muted)">Telegram (Fastest):</span> <b><a href="https://t.me/ideathit_ai_bot" rel="noopener noreferrer" target="_blank" style="color:var(--orange)">@ideathit_ai_bot ↗</a></b></div>
-            <div><span style="color:var(--muted)">Facebook:</span> <b><a href="https://www.facebook.com/iDeaThit.digital/" rel="noopener noreferrer" target="_blank" style="color:var(--orange)">iDea Thit Digital Solution ↗</a></b></div>
-            <div><span style="color:var(--muted)">TikTok:</span> <b><a href="https://www.tiktok.com/@ideathitdigital" rel="noopener noreferrer" target="_blank" style="color:var(--orange)">@ideathitdigital ↗</a></b></div>
-            <div><span style="color:var(--muted)">Email:</span> <b><a href="mailto:ideathit.digital@gmail.com" style="color:var(--orange)">ideathit.digital@gmail.com ↗</a></b></div>
-            <div><span style="color:var(--muted)">Hours:</span> <b>Mon – Sat, 9:00 AM – 8:00 PM</b></div>
+
+      <!-- 2. Glassmorphic Contact Grid -->
+      <div class="ct-section">
+        <div class="ct-grid">
+          <div class="ct-card ct-channels-panel">
+            <span class="ct-card-tag">REACH US DIRECTLY</span>
+            <h3 id="cDirectT">Direct Channels</h3>
+            <p id="cDirectP">Whether you're starting a new business, refreshing your brand, building a website, or exploring automation, we'd love to hear about your project.</p>
+
+            <div class="ct-channel-list">
+              <a class="ct-channel-item ct-channel-featured" href="https://t.me/ideathit_ai_bot" rel="noopener noreferrer" target="_blank">
+                <span class="ct-ch-icon" aria-hidden="true">✈</span>
+                <span class="ct-ch-body">
+                  <small>Telegram · Fastest Reply</small>
+                  <b>@ideathit_ai_bot</b>
+                </span>
+                <span class="ct-ch-arrow" aria-hidden="true">↗</span>
+              </a>
+
+              <a class="ct-channel-item" href="https://www.facebook.com/iDeaThit.digital/" rel="noopener noreferrer" target="_blank">
+                <span class="ct-ch-icon" aria-hidden="true">f</span>
+                <span class="ct-ch-body">
+                  <small>Facebook Page</small>
+                  <b>iDea Thit Digital Solution</b>
+                </span>
+                <span class="ct-ch-arrow" aria-hidden="true">↗</span>
+              </a>
+
+              <a class="ct-channel-item" href="https://www.tiktok.com/@ideathitdigital" rel="noopener noreferrer" target="_blank">
+                <span class="ct-ch-icon" aria-hidden="true">♪</span>
+                <span class="ct-ch-body">
+                  <small>TikTok</small>
+                  <b>@ideathitdigital</b>
+                </span>
+                <span class="ct-ch-arrow" aria-hidden="true">↗</span>
+              </a>
+
+              <a class="ct-channel-item" href="mailto:ideathit.digital@gmail.com">
+                <span class="ct-ch-icon" aria-hidden="true">✉</span>
+                <span class="ct-ch-body">
+                  <small>Email</small>
+                  <b>ideathit.digital@gmail.com</b>
+                </span>
+                <span class="ct-ch-arrow" aria-hidden="true">↗</span>
+              </a>
+            </div>
+
+            <div class="ct-hours">
+              <span class="ct-hours-dot" aria-hidden="true"></span>
+              <span>Mon – Sat, 9:00 AM – 8:00 PM (MMT)</span>
+            </div>
           </div>
+
+          <form class="ct-card ct-form-panel" id="inquiryForm">
+            <span class="ct-card-tag">PROJECT BRIEF</span>
+            <h3 id="cFormT">Send an Inquiry</h3>
+            <div class="field-row">
+              <label class="field">Your Name *<input id="inqName" placeholder="e.g. Ko Khant" required></label>
+              <label class="field">Business Name (Optional)<input id="inqBiz" placeholder="e.g. Aura Boutique"></label>
+            </div>
+            <div class="field-row">
+              <label class="field">Phone / Telegram *<input id="inqPhone" placeholder="e.g. 09xxxxxxxxx" required></label>
+              <label class="field">Email (Optional)<input id="inqEmail" placeholder="you@business.com" type="email"></label>
+            </div>
+            <div class="field-row">
+              <label class="field">Interested Service<select id="inqService"><option>Creative & Ads Design</option><option>Business Website</option><option>E-Commerce Store</option><option>Business System (POS / CRM / LMS)</option><option>AI Chatbot & Automation</option></select></label>
+              <label class="field">Estimated Budget (Optional)<select id="inqBudget"><option value="Not sure yet">Not sure yet / Discuss first</option><option value="Under 100,000 MMK">Under 100,000 MMK</option><option value="100,000 - 300,000 MMK">100,000 – 300,000 MMK</option><option value="300,000 - 800,000 MMK">300,000 – 800,000 MMK</option><option value="800,000+ MMK">800,000+ MMK</option></select></label>
+            </div>
+            <label class="field">Project Details *<textarea id="inqMsg" placeholder="Tell us what you're planning. We'll discuss the possibilities together..." required rows="4"></textarea></label>
+            <button class="cta-btn ct-submit-btn" id="inqBtn" type="submit">Start a Conversation ↗</button>
+            <p hidden id="formMsg" style="margin:12px 0 0; color:var(--green); font-size:13px; line-height:1.5"></p>
+          </form>
         </div>
-        <form class="contact-card" id="inquiryForm">
-          <h3 id="cFormT">Send an Inquiry</h3>
-          <div class="field-row">
-            <label class="field">Your Name *<input id="inqName" placeholder="e.g. Ko Khant" required></label>
-            <label class="field">Business Name (Optional)<input id="inqBiz" placeholder="e.g. Aura Boutique"></label>
-          </div>
-          <div class="field-row">
-            <label class="field">Phone / Telegram *<input id="inqPhone" placeholder="e.g. 09xxxxxxxxx" required></label>
-            <label class="field">Email (Optional)<input id="inqEmail" placeholder="you@business.com" type="email"></label>
-          </div>
-          <div class="field-row">
-            <label class="field">Interested Service<select id="inqService"><option>Creative & Ads Design</option><option>Business Website</option><option>E-Commerce Store</option><option>Business System (POS / CRM / LMS)</option><option>AI Chatbot & Automation</option></select></label>
-            <label class="field">Estimated Budget (Optional)<select id="inqBudget"><option value="Not sure yet">Not sure yet / Discuss first</option><option value="Under 100,000 MMK">Under 100,000 MMK</option><option value="100,000 - 300,000 MMK">100,000 – 300,000 MMK</option><option value="300,000 - 800,000 MMK">300,000 – 800,000 MMK</option><option value="800,000+ MMK">800,000+ MMK</option></select></label>
-          </div>
-          <label class="field">Project Details *<textarea id="inqMsg" placeholder="Tell us what you're planning. We'll discuss the possibilities together..." required rows="3"></textarea></label>
-          <button class="cta-btn" id="inqBtn" type="submit" style="width:100%; justify-content:center">Start a Conversation ↗</button>
-          <p hidden id="formMsg" style="margin:12px 0 0; color:var(--green); font-size:13px; line-height:1.5"></p>
-        </form>
       </div>
     </section>
   </main>
@@ -786,6 +842,6 @@
     </div>
   </dialog>
 
-  <script src="/app.js?v=10"></script>
+  <script src="/app.js?v=11"></script>
 </body>
 </html>
