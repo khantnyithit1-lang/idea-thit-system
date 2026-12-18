@@ -2609,17 +2609,24 @@ body[data-active-tab="ai-chatbot"] #panel-ai-chatbot{
 .gx-composer:focus-within{
   border-color:rgba(255,90,31,.55);
 }
-.gx-composer input{
+.gx-composer input,
+.gx-composer textarea{
   width:100%;
   background:transparent;
   border:0;
   outline:none;
   color:#f5f7fb;
   font-size:15.5px;
-  line-height:1.5;
-  padding:2px 2px 18px;
+  line-height:1.55;
+  padding:2px 2px 14px;
+  font-family:inherit;
+  resize:none;
+  max-height:160px;
+  overflow-y:auto;
+  display:block;
 }
-.gx-composer input::placeholder{
+.gx-composer input::placeholder,
+.gx-composer textarea::placeholder{
   color:#858c98;
 }
 .gx-composer-bar{
@@ -3407,4 +3414,29 @@ body[data-active-tab="ai-chatbot"] #panel-ai-chatbot{
   .ct-grid{
     grid-template-columns:1fr;
   }
+}
+
+/* === AI Chat Clickable Links & Multiline Messages === */
+.gx-msg-user,
+.gx-msg-ai{
+  white-space:pre-wrap;
+  word-break:break-word;
+}
+.chat-link,
+.gx-msg-ai a{
+  color:#ff8f5c;
+  text-decoration:underline;
+  text-underline-offset:3px;
+  font-weight:600;
+  word-break:break-word;
+}
+.chat-link:hover,
+.gx-msg-ai a:hover{
+  color:#ffb08d;
+}
+.gx-msg-user a{
+  color:#1b100b;
+  text-decoration:underline;
+  text-underline-offset:2px;
+  font-weight:700;
 }
