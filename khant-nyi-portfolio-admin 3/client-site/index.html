@@ -51,7 +51,7 @@
   <link href="https://fonts.googleapis.com" rel="preconnect">
   <link crossorigin href="https://fonts.gstatic.com" rel="preconnect">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css?v=18">
+  <link rel="stylesheet" href="/styles.css?v=19">
   <noscript><style>.splash-screen{display:none!important}</style></noscript>
 </head>
 <body data-initial-tab="home">
@@ -534,7 +534,7 @@
             </div>
 
             <form class="gx-composer" id="tabChatForm">
-              <input id="tabChatInput" placeholder="Ask anything about iDea Thit..." required autocomplete="off">
+              <textarea id="tabChatInput" placeholder="Ask anything about iDea Thit..." required rows="1" autocomplete="off"></textarea>
               <div class="gx-composer-bar">
                 <div class="gx-bar-left">
                   <a class="gx-pill-link" href="https://t.me/ideathit_ai_bot" id="aiTgBtn" rel="noopener noreferrer" target="_blank">
@@ -821,7 +821,7 @@
       <div style="background:var(--panel2); padding:9px 11px; border-radius:10px; color:var(--text)">မင်္ဂလာပါ! iDea Thit Digital Solution မှ ကြိုဆိုပါတယ်။ Creative Design, Website, Business Systems နဲ့ AI Automation ဝန်ဆောင်မှုများအကြောင်း မေးမြန်းနိုင်ပါတယ်။</div>
     </div>
     <form id="chatForm" style="display:flex; gap:6px">
-      <input id="chatInput" placeholder="Ask a question..." required style="flex:1; background:var(--bg); border:1px solid var(--line); color:var(--text); padding:8px 10px; border-radius:8px; font-size:12.5px; outline:none">
+      <textarea id="chatInput" placeholder="Ask a question..." required rows="1" style="flex:1; background:var(--bg); border:1px solid var(--line); color:var(--text); padding:8px 10px; border-radius:8px; font-size:12.5px; line-height:1.45; outline:none; resize:none; max-height:96px; overflow-y:auto; font-family:inherit"></textarea>
       <button class="cta-btn" type="submit" style="padding:8px 12px; font-size:12px">Send</button>
     </form>
   </div>
@@ -842,6 +842,6 @@
     </div>
   </dialog>
 
-  <script src="/app.js?v=11"></script>
+  <script src="/app.js?v=12"></script>
 </body>
 </html>
