@@ -51,7 +51,7 @@
   <link href="https://fonts.googleapis.com" rel="preconnect">
   <link crossorigin href="https://fonts.gstatic.com" rel="preconnect">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Noto+Sans+Myanmar:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/styles.css?v=16">
+  <link rel="stylesheet" href="/styles.css?v=17">
   <noscript><style>.splash-screen{display:none!important}</style></noscript>
 </head>
 <body data-initial-tab="home">
@@ -577,42 +577,86 @@
 
     <!-- TAB 4: ABOUT US -->
     <section class="tab-panel" hidden id="panel-about">
-      <div class="section-head">
-        <div>
-          <p class="eyebrow">FRIENDLY DIGITAL STUDIO</p>
-          <h2 id="aboutTitle">A Small Studio With Big Ideas.</h2>
+      <!-- 1. Split Editorial Hero + Exact Mascot -->
+      <div class="ab-hero">
+        <div class="ab-hero-copy">
+          <span class="dw-eyebrow">✦ FRIENDLY DIGITAL STUDIO</span>
+          <h2 class="ab-hero-title" id="aboutTitle">A Small Studio With <span class="dw-accent">Big Ideas.</span></h2>
+          <p class="ab-hero-sub" id="aboutBio">
+            iDea Thit Digital Solution is a creative digital studio focused on combining design, technology, and practical business solutions. We believe that every business deserves a digital presence that reflects its identity and tools that make everyday work easier. Our approach is simple: understand your needs, explore the right ideas, and create solutions that fit your goals and budget.
+          </p>
+          <div class="ab-hero-actions">
+            <button class="cta-btn" data-go="portfolio" type="button">View Portfolio →</button>
+            <button class="ghost-btn" data-go="contact" type="button">Free Consultation</button>
+          </div>
+          <div class="dw-pills ab-hero-pills">
+            <span>Brand &amp; Ads Design</span>
+            <span>Websites &amp; E-Com</span>
+            <span>POS / CRM / LMS</span>
+            <span>24/7 AI Chatbots</span>
+          </div>
+        </div>
+        <div class="ab-hero-mascot">
+          <img src="/images/pf-mascot-cta.webp?v=2" alt="iDea Thit mascot waving hello" loading="eager">
         </div>
       </div>
-      <p id="aboutBio" style="color:var(--muted); max-width:780px; margin:0 0 28px; font-size:15px">
-        iDea Thit Digital Solution is a creative digital studio focused on combining design, technology, and practical business solutions. We believe that every business deserves a digital presence that reflects its identity and tools that make everyday work easier. Our approach is simple: understand your needs, explore the right ideas, and create solutions that fit your goals and budget.
-      </p>
 
-      <div class="vm-grid">
-        <article class="vm-card">
-          <small>Our Vision</small>
-          <h3 id="visTitle">Making Digital Solutions More Accessible.</h3>
-          <p id="visBody">To help businesses of all sizes embrace creative digital experiences and practical technology.</p>
-        </article>
-        <article class="vm-card">
-          <small>Our Mission</small>
-          <h3 id="misTitle">Ideas Into Practical Solutions.</h3>
-          <p id="misBody">To create useful, creative, and accessible digital solutions that support business growth and improve everyday workflows.</p>
-        </article>
+      <!-- 2. Vision & Mission Glass Cards -->
+      <div class="ab-section">
+        <div class="ab-vm-grid">
+          <article class="ab-vm-card">
+            <span class="ab-card-tag">OUR VISION</span>
+            <h3 id="visTitle">Making Digital Solutions More Accessible.</h3>
+            <p id="visBody">To help businesses of all sizes embrace creative digital experiences and practical technology.</p>
+          </article>
+          <article class="ab-vm-card">
+            <span class="ab-card-tag">OUR MISSION</span>
+            <h3 id="misTitle">Ideas Into Practical Solutions.</h3>
+            <p id="misBody">To create useful, creative, and accessible digital solutions that support business growth and improve everyday workflows.</p>
+          </article>
+        </div>
       </div>
 
-      <h3 id="valHead" style="margin:8px 0 16px; font-size:20px">Our Core Values</h3>
-      <div class="values-grid">
-        <article class="value-card"><div class="value-num">01</div><h4 id="v1T">Creativity</h4><p id="v1P">Every project deserves thoughtful ideas and a unique approach—never copy-paste.</p></article>
-        <article class="value-card"><div class="value-num">02</div><h4 id="v2T">Practicality</h4><p id="v2P">We focus on solutions that serve real business needs and genuinely save time.</p></article>
-        <article class="value-card"><div class="value-num">03</div><h4 id="v3T">Transparency</h4><p id="v3P">Clear communication, honest expectations, and straightforward processes.</p></article>
-        <article class="value-card"><div class="value-num">04</div><h4 id="v4T">Continuous Learning</h4><p id="v4P">We keep exploring new tools and technologies to improve what we create.</p></article>
+      <!-- 3. Core Values (01-04) -->
+      <div class="ab-section">
+        <div class="ab-sec-head">
+          <span class="pf-sec-tag">WHAT DRIVES US</span>
+          <h3 id="valHead">Our Core Values</h3>
+        </div>
+        <div class="ab-values-grid">
+          <article class="ab-value-card"><div class="ab-val-num">01</div><h4 id="v1T">Creativity</h4><p id="v1P">Every project deserves thoughtful ideas and a unique approach—never copy-paste.</p></article>
+          <article class="ab-value-card"><div class="ab-val-num">02</div><h4 id="v2T">Practicality</h4><p id="v2P">We focus on solutions that serve real business needs and genuinely save time.</p></article>
+          <article class="ab-value-card"><div class="ab-val-num">03</div><h4 id="v3T">Transparency</h4><p id="v3P">Clear communication, honest expectations, and straightforward processes.</p></article>
+          <article class="ab-value-card"><div class="ab-val-num">04</div><h4 id="v4T">Continuous Learning</h4><p id="v4P">We keep exploring new tools and technologies to improve what we create.</p></article>
+        </div>
       </div>
 
-      <h3 id="whyHead" style="margin:30px 0 12px; font-size:20px">Why Work With Us?</h3>
-      <div class="why-list">
-        <div class="why-item"><b>✦</b><span id="w1"><b>Friendly Communication:</b> We make it easy to discuss your ideas and requirements without confusing jargon.</span></div>
-        <div class="why-item"><b>✦</b><span id="w2"><b>Creative Thinking:</b> We explore different approaches to find what truly fits your brand identity.</span></div>
-        <div class="why-item"><b>✦</b><span id="w3"><b>Flexible Project Discussions:</b> We discuss project scope and budget transparently based on your needs.</span></div>
+      <!-- 4. Why Work With Us -->
+      <div class="ab-section">
+        <div class="ab-sec-head">
+          <span class="pf-sec-tag">WHY iDea THIT</span>
+          <h3 id="whyHead">Why Work With Us?</h3>
+        </div>
+        <div class="ab-why-grid">
+          <div class="ab-why-item"><span class="ab-why-icon">✦</span><span id="w1"><b>Friendly Communication:</b> We make it easy to discuss your ideas and requirements without confusing jargon.</span></div>
+          <div class="ab-why-item"><span class="ab-why-icon">✦</span><span id="w2"><b>Creative Thinking:</b> We explore different approaches to find what truly fits your brand identity.</span></div>
+          <div class="ab-why-item"><span class="ab-why-icon">✦</span><span id="w3"><b>Flexible Project Discussions:</b> We discuss project scope and budget transparently based on your needs.</span></div>
+        </div>
+      </div>
+
+      <!-- 5. Closing CTA Band -->
+      <div class="pf-cta-band ab-cta-band">
+        <div class="pf-cta-mascot">
+          <img src="/images/pf-mascot-web.webp?v=2" alt="iDea Thit digital studio mascot" loading="lazy">
+        </div>
+        <div class="pf-cta-copy">
+          <span class="pf-sec-tag" style="margin-bottom:8px">LET'S BUILD TOGETHER</span>
+          <h3>Have an Idea in <span class="dw-accent">Mind?</span></h3>
+          <p>Whether it's a fresh brand design, a business website, a POS/CRM system, or an AI chatbot — let's have a friendly, no-pressure chat about your goals.</p>
+        </div>
+        <div class="pf-cta-action">
+          <button class="cta-btn" data-go="contact" type="button">Start a Conversation →</button>
+        </div>
       </div>
     </section>
 
