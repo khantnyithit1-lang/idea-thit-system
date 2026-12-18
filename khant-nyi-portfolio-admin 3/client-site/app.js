@@ -218,9 +218,9 @@ const copy = {
     fq3Q:"Can I request a custom website or business system?", fq3A:"Yes. We discuss your preferred design, pages, features, and daily workflow before preparing a clear project plan and prototype.",
     fq4Q:"How can I get a quotation?", fq4A:"Send us your project details through the Contact Form or message us directly on Telegram (@ideathit_ai_bot). We'll review your requirements and provide a suitable quotation.",
     fq5Q:"Do you provide ongoing support after delivery?", fq5A:"Yes, ongoing technical care, content updates, and maintenance arrangements can be discussed depending on your project's needs.",
-    contactTitle:"Start a Conversation",
+    contactSub:"Ready to launch a fresh brand, fast website, custom system, or 24/7 AI bot? Tell us your idea—we'll map the smartest plan for your goals and budget.",
     cDirectT:"Direct Channels",
-    cDirectP:"Whether you're starting a new business, refreshing your brand, building a website, or exploring automation, we'd love to hear about your project.",
+    cDirectP:"Reach out on the channel that's easiest for you — we reply quickly and keep every discussion simple and friendly.",
     cFormT:"Send an Inquiry", inqBtn:"Start a Conversation ↗"
   },
   mm: {
@@ -264,9 +264,9 @@ const copy = {
     fq3Q:"ကိုယ်ပိုင်စိတ်ကြိုက် Website သို့မဟုတ် လုပ်ငန်းသုံးစနစ် တည်ဆောက်လို့ရပါသလား?", fq3A:"ရပါတယ်။ လိုအပ်တဲ့ ဒီဇိုင်း၊ စာမျက်နှာတွေနဲ့ လုပ်ငန်းစဉ် (Workflow) တွေကို အရင်ဆွေးနွေးပြီး Project Plan နဲ့ Prototype ပြင်ဆင်တည်ဆောက်ပေးပါတယ်။",
     fq4Q:"ဈေးနှုန်း (Quotation) ဘယ်လိုမေးမြန်းနိုင်ပါသလဲ?", fq4A:"Contact Form သို့မဟုတ် Telegram (@ideathit_ai_bot) ကနေ Project အကြောင်းအရာကို ပေးပို့ပြီး ဈေးနှုန်းမေးမြန်းနိုင်ပါတယ်။",
     fq5Q:"Project အပြီးသတ်ပြီးနောက် Support ပေးပါသလား?", fq5A:"ဟုတ်ကဲ့၊ လုပ်ငန်းလိုအပ်ချက်အပေါ် မူတည်ပြီး ရေရှည် Technical Support နဲ့ ပြင်ဆင်ထိန်းသိမ်းမှု (Maintenance) တွေကို ဆွေးနွေးစီစဉ်ပေးပါတယ်။",
-    contactTitle:"iDea အသစ် တစ်ခု ရှိနေပြီလား? အတူတူ ဆွေးနွေးကြည့်ရအောင်",
+    contactSub:"Brand အသစ်၊ Website၊ Business System နဲ့ 24/7 AI Bot တွေအတွက် သင့်အိုင်ဒီယာကို ပြောပြပေးပါ — Goal နဲ့ Budget အလိုက် အကောင်းဆုံး စီစဉ်ပေးပါမယ်။",
     cDirectT:"တိုက်ရိုက် ဆက်သွယ်ရန်",
-    cDirectP:"လုပ်ငန်းအသစ် စတင်မှာပဲဖြစ်ဖြစ်၊ Brand ပုံရိပ် အသစ်ပြောင်းချင်တာပဲဖြစ်ဖြစ်၊ Website နဲ့ AI စနစ်တွေ သုံးချင်တာပဲဖြစ်ဖြစ် အားမနာတမ်း လာရောက်ဆွေးနွေးနိုင်ပါတယ်။",
+    cDirectP:"အဆင်ပြေတဲ့ Channel ကနေ တိုက်ရိုက်ဆက်သွယ်နိုင်ပါတယ် — မြန်မြန်ဆန်ဆန်နဲ့ ရိုးရိုးရှင်းရှင်း ဆွေးနွေးပေးပါတယ်။",
     cFormT:"Project အကြောင်း ပေးပို့ရန်", inqBtn:"အခုပဲ ဆွေးနွေးမယ် ↗"
   }
 };
