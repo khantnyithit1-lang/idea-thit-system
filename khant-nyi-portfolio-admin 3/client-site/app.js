@@ -10,6 +10,8 @@ if (heroVideo) {
 }
 const PUBLIC_API_URL = "";
 const AI_CHAT_API = "/api/chat";
+const miniChatHistory = [];
+const tabChatHistory = [];
 const INQUIRY_API = "/api/inquiry";
 
 let publishedProjects = [];
@@ -643,9 +645,12 @@ document.getElementById("chatForm").addEventListener("submit", async e => {
   appendMsg(msg, true);
   if (AI_CHAT_API) {
     try {
-      const res = await fetch(AI_CHAT_API, { method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({ message: msg }) });
+      const res = await fetch(AI_CHAT_API, { method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({ message: msg, history: miniChatHistory.slice(-10) }) });
       const data = await res.json();
-      appendMsg(data.reply || data.message || "Thank you! Our team will respond shortly.", false);
+      const reply = data.reply || data.message || "Thank you! Our team will respond shortly.";
+      miniChatHistory.push({ role: "user", content: msg }, { role: "assistant", content: reply });
+      if (miniChatHistory.length > 20) miniChatHistory.splice(0, miniChatHistory.length - 20);
+      appendMsg(reply, false);
       return;
     } catch {}
   }
@@ -751,9 +756,12 @@ async function sendTabChatQuestion(msg) {
   appendTabChatMsg(msg, true);
   if (AI_CHAT_API) {
     try {
-      const res = await fetch(AI_CHAT_API, { method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({ message: msg }) });
+      const res = await fetch(AI_CHAT_API, { method:"POST", headers:{"content-type":"application/json"}, body:JSON.stringify({ message: msg, history: tabChatHistory.slice(-10) }) });
       const data = await res.json();
-      appendTabChatMsg(data.reply || data.message || "Thank you! Our team will respond shortly.", false);
+      const reply = data.reply || data.message || "Thank you! Our team will respond shortly.";
+      tabChatHistory.push({ role: "user", content: msg }, { role: "assistant", content: reply });
+      if (tabChatHistory.length > 20) tabChatHistory.splice(0, tabChatHistory.length - 20);
+      appendTabChatMsg(reply, false);
       return;
     } catch {}
   }
@@ -1161,6 +1169,7 @@ if (gxResetBtn) {
     const log = document.getElementById("tabChatLog");
     const welcome = document.getElementById("gxWelcome");
     const gxApp = document.getElementById("gxApp");
+    tabChatHistory.length = 0;
     if (log) {
       log.innerHTML = "";
       log.hidden = true;
